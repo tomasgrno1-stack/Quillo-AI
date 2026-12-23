@@ -11605,6 +11605,9 @@ def _clear_dead_model_ttl(model_name: str, dead_models: set) -> None:
     st.session_state.vesper_dead_models = list(dead_models)
 
 
+from types import SimpleNamespace
+
+
 def robust_stream_gemini(
     api_keys: List[str],
     selected_model: str,
@@ -11670,7 +11673,7 @@ def robust_stream_gemini(
 
     effective_max_tokens = max_output_tokens
     if effective_max_tokens is None and fast_mode:
-        effective_max_tokens = 2200 if persona == "architect" else 1536
+        effective_max_tokens = 8192
 
     error_log: List[str] = []
     seen_503 = False
@@ -11740,7 +11743,7 @@ def robust_stream_gemini(
                 raise
 
     # Najskôr skúsime živé modely; mŕtve (404) modely len ak zlyhajú všetky dostupné
-    req_timeout_ms = 24000 if fast_mode else 45000
+    req_timeout_ms = 60000 if fast_mode else 120000
     full_pass_models = list(candidate_models)
     dead_tail = [m_dead for m_dead in fallback_order if m_dead not in full_pass_models]
     cooldowns = st.session_state.get("vesper_key_cooldowns")
@@ -11801,8 +11804,21 @@ def robust_stream_gemini(
                         kstats["fallbacks"] = int(kstats.get("fallbacks", 0)) + 1
 
                     yield ("chunk", first_chunk, model_name, note)
-                    for next_chunk in stream_iter:
-                        yield ("chunk", next_chunk, model_name, None)
+                    # Po zacati odpovede uz neprepinaj model, inak sa texty zlepia dokopy.
+                    last_chunk = first_chunk
+                    warn = ""
+                    try:
+                        for next_chunk in stream_iter:
+                            last_chunk = next_chunk
+                            yield ("chunk", next_chunk, model_name, None)
+                        cands = getattr(last_chunk, "candidates", None)
+                        if cands and "MAX_TOKENS" in str(getattr(cands[0], "finish_reason", "")):
+                            warn = "Odpoveď dosiahla limit dĺžky. Napíš „pokračuj“."
+                    except Exception as mid_err:
+                        _record_err(model_name, key_idx + 1, str(mid_err))
+                        warn = "Spojenie sa prerušilo, odpoveď nie je celá. Napíš „pokračuj“."
+                    if warn:
+                        yield ("chunk", SimpleNamespace(text=f"\n\n_⚠️ {warn}_", candidates=None), model_name, None)
                     return True
 
                 except Exception as outer_err:
