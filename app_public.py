@@ -12364,31 +12364,28 @@ def run_vesper_live_turn(
 
 
 def _is_safe_public_url(url: str) -> bool:
-    """Overí, či je URL verejná HTTP(S) adresa (ochrana pred SSRF na lokálne/privátne siete)."""
+    """Povolí len HTTP(S) adresy, ktorých všetky IP sú verejné (ochrana pred SSRF)."""
     try:
         parsed = urllib.parse.urlparse(url.strip())
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
             return False
-        host = parsed.hostname.lower().strip("[]")
-        if host in ("localhost", "ip6-localhost") or host.endswith(".local"):
-            return False
-        try:
-            ip_obj = ipaddress.ip_address(host)
-            if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved or ip_obj.is_multicast:
+        infos = socket.getaddrinfo(parsed.hostname, None)
+        for info in infos:
+            ip_obj = ipaddress.ip_address(info[4][0].split("%")[0])
+            if not ip_obj.is_global or ip_obj.is_multicast:
                 return False
-        except ValueError:
-            try:
-                infos = socket.getaddrinfo(host, None)
-                for info in infos[:3]:
-                    ip_str = info[4][0]
-                    ip_obj = ipaddress.ip_address(ip_str)
-                    if ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved:
-                        return False
-            except Exception:
-                return True
-        return True
+        return bool(infos)
     except Exception:
         return False
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Skontroluje aj cieľ každého presmerovania."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not _is_safe_public_url(newurl):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def is_youtube_url(url: str) -> bool:
@@ -12478,7 +12475,7 @@ def fetch_url_readable_text(url: str, max_chars: int = 9000) -> Dict[str, str]:
                 "Accept-Language": "sk,en;q=0.8",
             },
         )
-        with urllib.request.urlopen(req, timeout=7.0) as resp:
+        with urllib.request.build_opener(_SafeRedirectHandler).open(req, timeout=7.0) as resp:
             ctype = (resp.headers.get("Content-Type") or "").lower()
             raw_bytes = resp.read(650000)
         if "json" in ctype or "text/plain" in ctype or "markdown" in ctype:
@@ -12533,6 +12530,11 @@ def execute_python_sandbox(code_str: str, timeout_sec: float = 5.0) -> Tuple[boo
     import random
     import statistics
     import types as _types_mod
+
+    # BEZPECNOST: exec() nie je mozne spolahlivo izolovat, preto je na serveri vypnuty.
+    # Zapni len na vlastnom PC: premenna prostredia VESPER_ALLOW_PY_EXEC=1
+    if os.environ.get("VESPER_ALLOW_PY_EXEC") != "1":
+        return False, "Spúšťanie Pythonu je z bezpečnostných dôvodov vypnuté."
 
     try:
         tree = ast.parse(code_str)
