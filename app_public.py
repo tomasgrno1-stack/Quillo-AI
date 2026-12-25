@@ -11624,7 +11624,34 @@ def _stop_generation() -> None:
         save_workspace_to_db()
 
 
-from vesper_extras import PDF_HINT, friendly_error, log
+import logging
+
+log = logging.getLogger("vesper")
+if not log.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s vesper: %(message)s"))
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
+    log.propagate = False
+
+PDF_HINT = ("Ak odpovedáš z priloženého PDF, pri každom tvrdení uveď číslo strany v tvare (s. 3). "
+            "Ak informácia v dokumente nie je, povedz to a stranu si nevymýšľaj.")
+
+_MESSAGES = (
+    ("429", "Limit požiadaviek je vyčerpaný. Skús to o chvíľu."),
+    ("503", "Model je práve preťažený. Skús to o chvíľu."),
+    ("TIMEOUT", "Odpoveď trvala príliš dlho. Skús to znova."),
+    ("403", "API kľúč je neplatný alebo nemá oprávnenie."),
+    ("404", "Zvolený model nie je dostupný. Vyber iný."),
+)
+
+
+def friendly_error(detail: str) -> str:
+    low = (detail or "").upper()
+    for code, text in _MESSAGES:
+        if code in low:
+            return text
+    return "Odpoveď sa nepodarilo získať. Skús to znova."
 
 
 def robust_stream_gemini(
