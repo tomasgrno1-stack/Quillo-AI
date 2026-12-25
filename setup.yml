@@ -1,0 +1,65 @@
+name: Vesper Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Spustac Vesper.exe
+        shell: pwsh
+        run: |
+          @'
+          using System.Diagnostics;
+          class Vesper {
+            static void Main() {
+              string url = "https://vesper-ai.streamlit.app";
+              try { Process.Start("msedge.exe", "--app=" + url); }
+              catch { Process.Start(url); }
+            }
+          }
+          '@ | Set-Content Vesper.cs
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:Vesper.exe Vesper.cs
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Instalator
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          @'
+          [Setup]
+          AppId=VesperAI-Launcher
+          AppName=Vesper
+          AppVersion=1.0
+          DefaultDirName={autopf}\Vesper
+          DefaultGroupName=Vesper
+          PrivilegesRequired=lowest
+          OutputDir=.
+          OutputBaseFilename=VesperSetup
+          WizardStyle=modern
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Vytvorit ikonu na ploche"
+
+          [Files]
+          Source: "Vesper.exe"; DestDir: "{app}"
+
+          [Icons]
+          Name: "{group}\Vesper"; Filename: "{app}\Vesper.exe"
+          Name: "{autodesktop}\Vesper"; Filename: "{app}\Vesper.exe"; Tasks: desktopicon
+
+          [Run]
+          Filename: "{app}\Vesper.exe"; Description: "Spustit Vesper"; Flags: postinstall nowait skipifsilent
+          '@ | Set-Content vesper.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" vesper.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Zverejnit na stiahnutie
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "setup-${{ github.run_number }}" VesperSetup.exe --repo "${{ github.repository }}" --title "Vesper Setup" --notes "Instalator pre Windows"
