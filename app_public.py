@@ -46,6 +46,7 @@ import struct
 import tempfile
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -162,7 +163,37 @@ SUPPORTED_MODELS: List[Dict[str, str]] = [
         "desc_sk": "Hĺbková analýza systémov, bezpečnostné audity a rozsiahly návrh.",
         "desc_en": "Deep systems analysis, security audits, and large-scale design.",
     },
+    {
+        "id": "gpt-6-luna",
+        "label": "GPT-6 Luna (OpenAI · Rýchly & lacný)",
+        "desc_sk": "Rýchly a cenovo výhodný OpenAI model (vyžaduje OPENAI_API_KEY).",
+        "desc_en": "Fast, cost-efficient OpenAI model (requires OPENAI_API_KEY).",
+    },
+    {
+        "id": "gpt-6.2-sol",
+        "label": "GPT-6.2 Sol (OpenAI · Vyvážený)",
+        "desc_sk": "Vyvážený OpenAI model pre každodennú prácu a kódovanie (vyžaduje OPENAI_API_KEY).",
+        "desc_en": "Balanced OpenAI model for everyday tasks and coding (requires OPENAI_API_KEY).",
+    },
+    {
+        "id": "gpt-6.3-astra",
+        "label": "GPT-6.3 Astra (OpenAI · Najvyšší výkon)",
+        "desc_sk": "Najvýkonnejší OpenAI model pre náročné úlohy (vyžaduje OPENAI_API_KEY).",
+        "desc_en": "Flagship OpenAI model for demanding reasoning and coding (requires OPENAI_API_KEY).",
+    },
+    {
+        "id": "gpt-4o-mini",
+        "label": "GPT-4o Mini (OpenAI · Záložný)",
+        "desc_sk": "Ľahký a overený OpenAI model ako záloha (vyžaduje OPENAI_API_KEY).",
+        "desc_en": "Lightweight proven OpenAI fallback model (requires OPENAI_API_KEY).",
+    },
 ]
+
+
+def is_openai_model(model_id: str) -> bool:
+    """Rozpozná, či ide o OpenAI model podľa názvu."""
+    low = (model_id or "").strip().lower()
+    return low.startswith(("gpt-", "o1", "o3", "o4", "openai/"))
 
 LIVE_MODELS: List[str] = [
     "gemini-3.8-live",
@@ -6307,7 +6338,7 @@ def ensure_dynamic_locale_pack(lang_code: str, api_keys: List[str]) -> None:
 # 5. INTELIGENTNÁ DETEKCIA, DIAGNOSTIKA A ROTÁCIA API KĽÚČOV
 # ==============================================================================
 def extract_keys_from_obj(obj: Any, depth: int = 0) -> List[str]:
-    """Rekurzívne nájde všetky platné Gemini API kľúče v zoznamoch, slovníkoch aj reťazcoch."""
+    """Rekurzívne nájde všetky platné Gemini API kľúče v zoznamoch, slovníkoch aj reťazcoch (ignoruje OpenAI sk- kľúče)."""
     found: List[str] = []
     if obj is None or depth > 6:
         return found
@@ -6316,6 +6347,8 @@ def extract_keys_from_obj(obj: Any, depth: int = 0) -> List[str]:
         parts = re.split(r"[,;\n\r\t ]+", obj)
         for part in parts:
             cleaned = part.strip().strip('"').strip("'")
+            if cleaned.startswith("sk-"):
+                continue
             if cleaned.startswith("AIza") and len(cleaned) >= 28:
                 found.append(cleaned)
             elif len(cleaned) >= 35 and re.match(r"^[A-Za-z0-9_-]+$", cleaned):
@@ -6334,10 +6367,14 @@ def extract_keys_from_obj(obj: Any, depth: int = 0) -> List[str]:
             items = []
         for k, v in items:
             k_lower = str(k).lower().strip()
+            if "openai" in k_lower:
+                continue
             if isinstance(v, str):
                 parts = re.split(r"[,;\n\r\t]+", v)
                 for part in parts:
                     cleaned = part.strip().strip('"').strip("'")
+                    if cleaned.startswith("sk-"):
+                        continue
                     if cleaned.startswith("AIza") and len(cleaned) >= 28:
                         found.append(cleaned)
                     elif (
@@ -6401,9 +6438,80 @@ def mask_api_key(key: str) -> str:
     return f"{key[:6]}...{key[-4:]}"
 
 
+def extract_openai_keys_from_obj(obj: Any, depth: int = 0, allow_untagged: bool = False) -> List[str]:
+    """Rekurzívne nájde všetky platné OpenAI API kľúče (sk-...) v reťazcoch, zoznamoch a slovníkoch."""
+    found: List[str] = []
+    if obj is None or depth > 6:
+        return found
+
+    if isinstance(obj, str):
+        parts = re.split(r"[,;\n\r\t ]+", obj)
+        for part in parts:
+            cleaned = part.strip().strip('"').strip("'")
+            if cleaned.startswith("sk-") and len(cleaned) >= 20:
+                found.append(cleaned)
+            elif allow_untagged and len(cleaned) >= 20 and re.match(r"^[A-Za-z0-9._-]+$", cleaned):
+                found.append(cleaned)
+        return found
+
+    if isinstance(obj, (list, tuple)):
+        for item in obj:
+            found.extend(extract_openai_keys_from_obj(item, depth + 1, allow_untagged=allow_untagged))
+        return found
+
+    if isinstance(obj, dict) or hasattr(obj, "items") or hasattr(obj, "keys"):
+        try:
+            items = list(obj.items())
+        except Exception:
+            items = []
+        for k, v in items:
+            k_lower = str(k).lower().strip()
+            is_oa = "openai" in k_lower
+            if isinstance(v, str):
+                if is_oa or allow_untagged or "sk-" in v:
+                    found.extend(extract_openai_keys_from_obj(v, depth + 1, allow_untagged=is_oa))
+            else:
+                found.extend(extract_openai_keys_from_obj(v, depth + 1, allow_untagged=(allow_untagged or is_oa)))
+
+    return found
+
+
+def get_all_openai_api_keys() -> List[str]:
+    """Zozbiera unikátne OpenAI API kľúče z manuálneho vstupu, env premenných a st.secrets."""
+    collected: List[str] = []
+
+    session_key = st.session_state.get("session_openai_api_key", "")
+    if isinstance(session_key, str) and session_key.strip():
+        collected.extend(extract_openai_keys_from_obj(session_key, allow_untagged=True))
+
+    for env_name in ("OPENAI_API_KEYS", "OPENAI_API_KEY"):
+        val = os.environ.get(env_name, "")
+        if val:
+            collected.extend(extract_openai_keys_from_obj(val, allow_untagged=True))
+
+    for env_k, env_v in os.environ.items():
+        if env_k.upper().startswith("OPENAI_API_KEY_") and env_v:
+            collected.extend(extract_openai_keys_from_obj(env_v, allow_untagged=True))
+
+    try:
+        if hasattr(st, "secrets"):
+            collected.extend(extract_openai_keys_from_obj(st.secrets))
+    except Exception:
+        pass
+
+    seen = set()
+    unique: List[str] = []
+    for key in collected:
+        if key and key not in seen:
+            seen.add(key)
+            unique.append(key)
+    return unique
+
+
 def inspect_secrets_diagnostics() -> Dict[str, Any]:
     """Bezpečne skontroluje stav st.secrets bez odhalenia samotných hodnôt."""
     keys = get_all_gemini_api_keys()
+    oa_keys = get_all_openai_api_keys()
     secret_sections: List[str] = []
     err: Optional[str] = None
     try:
@@ -6415,6 +6523,8 @@ def inspect_secrets_diagnostics() -> Dict[str, Any]:
     return {
         "total_keys": len(keys),
         "masked_keys": [mask_api_key(k) for k in keys],
+        "openai_total_keys": len(oa_keys),
+        "openai_masked_keys": [mask_api_key(k) for k in oa_keys],
         "secret_sections": secret_sections,
         "error": err,
     }
@@ -11910,6 +12020,294 @@ def robust_stream_gemini(
     yield ("error", None, selected_model, summary or "Nepodarilo sa spojiť s Gemini API.")
 
 
+def _build_openai_messages(
+    messages: List[Dict[str, Any]],
+    system_instruction: str,
+    fast_mode: bool = True,
+) -> List[Dict[str, Any]]:
+    """Prevedie históriu konverzácie Vesper do formátu OpenAI Chat Completions API (text + obrázky)."""
+    out: List[Dict[str, Any]] = []
+    if system_instruction and system_instruction.strip():
+        out.append({"role": "system", "content": system_instruction.strip()})
+
+    window = 6 if fast_mode else 12
+    recent = messages[-window:] if len(messages) > window else messages
+    total = len(recent)
+
+    for idx, msg in enumerate(recent):
+        role = "assistant" if msg.get("role") == "assistant" else "user"
+        text_val = msg.get("content", "") or ""
+        if fast_mode and idx < total - 2 and text_val:
+            text_val = _condense_old_message_text(text_val, max_chars=1100)
+
+        is_latest = idx >= total - 2
+        img_parts: List[Dict[str, Any]] = []
+        if role == "user" and is_latest:
+            if msg.get("image_bytes"):
+                mime = msg.get("image_mime") or "image/png"
+                b64 = base64.b64encode(bytes(msg["image_bytes"])).decode("ascii")
+                img_parts.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+            for xm in (msg.get("extra_media") or [])[:6]:
+                xb = xm.get("bytes")
+                xmime = str(xm.get("mime") or "")
+                if isinstance(xb, (bytes, bytearray)) and xmime.startswith("image/"):
+                    b64 = base64.b64encode(bytes(xb)).decode("ascii")
+                    img_parts.append({"type": "image_url", "image_url": {"url": f"data:{xmime};base64,{b64}"}})
+
+        if img_parts:
+            content_list: List[Dict[str, Any]] = []
+            if text_val:
+                content_list.append({"type": "text", "text": text_val})
+            content_list.extend(img_parts)
+            out.append({"role": role, "content": content_list})
+        elif text_val:
+            out.append({"role": role, "content": text_val})
+
+    return out
+
+
+def _compact_openai_err(status_code: Optional[int], err_text: str) -> Tuple[str, str]:
+    """Vráti stručný popis chyby OpenAI API bez citlivých údajov."""
+    raw = str(err_text or "").strip()
+    low = raw.lower()
+    if status_code == 401 or "invalid_api_key" in low or "incorrect api key" in low:
+        return "401", "401 — neplatný OPENAI_API_KEY"
+    if status_code == 403 or "forbidden" in low:
+        return "403", "403 — prístup k modelu zamietnutý"
+    if status_code == 404 or "model_not_found" in low or "does not exist" in low:
+        return "404", "404 — model nie je na tomto kľúči dostupný"
+    if status_code == 429 or "rate_limit" in low or "insufficient_quota" in low:
+        if "insufficient_quota" in low or "billing" in low:
+            return "429_quota", "429 — vyčerpaný kredit/kvóta na OpenAI účte"
+        return "429_rate", "429 — dočasný limit požiadaviek"
+    if status_code in (500, 502, 503, 504) or "overloaded" in low:
+        return "503", f"{status_code or 503} — dočasné preťaženie OpenAI servera"
+    if "timed out" in low or "timeout" in low:
+        return "timeout", "Časový limit požiadavky vypršal"
+    snippet = raw
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
+            snippet = str(parsed["error"].get("message") or raw)
+    except Exception:
+        pass
+    return f"http_{status_code or 'err'}", (snippet[:200] if snippet else "Neznáma chyba OpenAI API")
+
+
+def _openai_is_reasoning_model(model_name: str) -> bool:
+    low = (model_name or "").strip().lower().removeprefix("openai/")
+    return low.startswith(("gpt-5", "gpt-6", "o1", "o3", "o4"))
+
+
+def _openai_build_payload(
+    model_name: str,
+    oa_messages: List[Dict[str, Any]],
+    temperature: float,
+    fast_mode: bool,
+    stream: bool = True,
+    include_temp: bool = True,
+    include_effort: bool = True,
+    token_key: str = "max_completion_tokens",
+) -> Dict[str, Any]:
+    api_model = (model_name or "").strip().removeprefix("openai/")
+    is_reasoning = _openai_is_reasoning_model(api_model)
+    payload: Dict[str, Any] = {
+        "model": api_model,
+        "messages": oa_messages,
+        "stream": bool(stream),
+        token_key: 8192 if fast_mode else 16384,
+    }
+    if is_reasoning:
+        if include_effort and api_model.lower().startswith(("gpt-5", "gpt-6")):
+            payload["reasoning_effort"] = "low" if fast_mode else "medium"
+    elif include_temp:
+        payload["temperature"] = float(temperature)
+    return payload
+
+
+def robust_stream_openai(
+    api_keys: List[str],
+    selected_model: str,
+    oa_messages: List[Dict[str, Any]],
+    temperature: float = 0.6,
+    persona: str = "general",
+    fast_mode: bool = True,
+    update_stats: bool = True,
+) -> Generator[Tuple[str, Any, str, Optional[str]], None, None]:
+    """Streamuje odpoveď cez OpenAI Chat Completions REST API (bez potreby externého SDK)."""
+    if not api_keys:
+        yield ("error", None, selected_model, "Chýba `OPENAI_API_KEY` (nastav ho v Streamlit Secrets alebo v bočnom paneli → Nástroje).")
+        return
+
+    req_timeout = 60.0 if fast_mode else 120.0
+    api_url = "https://api.openai.com/v1/chat/completions"
+    error_log: List[str] = []
+    seen_tags: set = set()
+
+    def _rec(k_num: int, cat: str, msg: str) -> None:
+        tag = f"{k_num}:{cat}"
+        if tag not in seen_tags:
+            seen_tags.add(tag)
+            error_log.append(f"Model `{selected_model}` (OpenAI kľúč #{k_num}): {msg}")
+
+    for key_idx, key in enumerate(api_keys):
+        include_temp = True
+        include_effort = True
+        token_key = "max_completion_tokens"
+
+        for attempt in range(3):
+            payload = _openai_build_payload(
+                model_name=selected_model,
+                oa_messages=oa_messages,
+                temperature=temperature,
+                fast_mode=fast_mode,
+                stream=True,
+                include_temp=include_temp,
+                include_effort=include_effort,
+                token_key=token_key,
+            )
+            req = urllib.request.Request(
+                api_url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {key}",
+                    "Accept": "text/event-stream",
+                    "User-Agent": "VesperAssistant/1.0",
+                },
+                method="POST",
+            )
+            started = False
+            warn = ""
+            try:
+                with urllib.request.urlopen(req, timeout=req_timeout) as resp:
+                    if update_stats:
+                        kstats = st.session_state.setdefault("vesper_key_stats", {"requests": 0, "fallbacks": 0, "last_model": ""})
+                        kstats["requests"] = int(kstats.get("requests", 0)) + 1
+                        kstats["last_model"] = selected_model
+                        if key_idx > 0:
+                            kstats["fallbacks"] = int(kstats.get("fallbacks", 0)) + 1
+
+                    note = (
+                        f"Primárny OpenAI kľúč dosiahol limit — Vesper prepol na OpenAI kľúč #{key_idx + 1}."
+                        if key_idx > 0
+                        else None
+                    )
+                    finish_reason = ""
+                    try:
+                        for raw_line in resp:
+                            line = raw_line.decode("utf-8", errors="ignore").strip()
+                            if not line or line.startswith(":") or not line.startswith("data:"):
+                                continue
+                            data_str = line[5:].strip()
+                            if data_str == "[DONE]":
+                                break
+                            try:
+                                evt = json.loads(data_str)
+                            except Exception:
+                                continue
+                            choices = evt.get("choices") or []
+                            if not choices:
+                                continue
+                            c0 = choices[0] or {}
+                            if c0.get("finish_reason"):
+                                finish_reason = str(c0["finish_reason"])
+                            delta = c0.get("delta") or {}
+                            piece = delta.get("content")
+                            if piece:
+                                pass_note = note if not started else None
+                                started = True
+                                yield ("chunk", SimpleNamespace(text=str(piece), candidates=None), selected_model, pass_note)
+                        if finish_reason == "length":
+                            warn = "Odpoveď dosiahla limit dĺžky. Napíš „pokračuj“."
+                    except Exception as mid_err:
+                        if not started:
+                            raise
+                        _, smsg = _compact_openai_err(None, str(mid_err))
+                        _rec(key_idx + 1, "mid_stream", smsg)
+                        warn = "Spojenie sa prerušilo, odpoveď nie je celá. Napíš „pokračuj“."
+
+                    if started:
+                        if warn:
+                            yield ("chunk", SimpleNamespace(text=f"\n\n_⚠️ {warn}_", candidates=None), selected_model, None)
+                        return
+                    raise RuntimeError("OpenAI vrátil prázdnu odpoveď.")
+
+            except urllib.error.HTTPError as http_err:
+                body = ""
+                try:
+                    body = http_err.read().decode("utf-8", errors="ignore")
+                except Exception:
+                    pass
+                code = int(getattr(http_err, "code", 0) or 0)
+                low_b = body.lower()
+                if code == 400 and not started and attempt < 2:
+                    if "reasoning_effort" in low_b and include_effort:
+                        include_effort = False
+                        continue
+                    if "temperature" in low_b and include_temp:
+                        include_temp = False
+                        continue
+                    if "max_completion_tokens" in low_b and token_key != "max_tokens":
+                        token_key = "max_tokens"
+                        continue
+                cat, smsg = _compact_openai_err(code, body or str(http_err))
+                _rec(key_idx + 1, cat, smsg)
+                if started:
+                    yield ("chunk", SimpleNamespace(text="\n\n_⚠️ Spojenie sa prerušilo, odpoveď nie je celá. Napíš „pokračuj“._", candidates=None), selected_model, None)
+                    return
+                break
+            except Exception as exc:
+                cat, smsg = _compact_openai_err(None, str(exc))
+                _rec(key_idx + 1, cat, smsg)
+                if started:
+                    yield ("chunk", SimpleNamespace(text="\n\n_⚠️ Spojenie sa prerušilo, odpoveď nie je celá. Napíš „pokračuj“._", candidates=None), selected_model, None)
+                    return
+                break
+
+    summary = "\n".join(f"- {e}" for e in error_log[:5])
+    yield ("error", None, selected_model, summary or "Nepodarilo sa spojiť s OpenAI API.")
+
+
+def run_single_openai_reply(
+    api_keys: List[str],
+    model_name: str,
+    oa_messages: List[Dict[str, Any]],
+    temperature: float = 0.6,
+    persona: str = "general",
+    fast_mode: bool = True,
+) -> Dict[str, Any]:
+    """Vykoná jeden kompletný ne-streamovaný OpenAI dotaz (bezpečné pre paralelné A/B porovnanie)."""
+    t0 = time.perf_counter()
+    parts: List[str] = []
+    err_msg = ""
+    used_m = model_name
+    for ev_type, payload, m_out, info in robust_stream_openai(
+        api_keys=api_keys,
+        selected_model=model_name,
+        oa_messages=oa_messages,
+        temperature=temperature,
+        persona=persona,
+        fast_mode=fast_mode,
+        update_stats=False,
+    ):
+        if ev_type == "chunk":
+            used_m = m_out or used_m
+            txt = getattr(payload, "text", None)
+            if txt:
+                parts.append(txt)
+        elif ev_type == "error":
+            err_msg = info or "OpenAI error"
+    full_txt = "".join(parts).strip()
+    return {
+        "ok": bool(full_txt and not err_msg),
+        "model": used_m,
+        "text": full_txt,
+        "latency_sec": round(max(0.1, time.perf_counter() - t0), 2),
+        "error": err_msg,
+    }
+
+
 # ==============================================================================
 # 10B. GEMINI LIVE HLASOVÝ ENGINE (16kHz VSTUP / 24kHz VÝSTUP & TTS FALLBACK)
 # ==============================================================================
@@ -13628,6 +14026,8 @@ def render_sidebar(locale: str) -> Optional[Any]:
             if model_changed:
                 st.session_state.vesper_preferred_working_model = None
             prefs["model"] = new_model
+            if is_openai_model(new_model) and not get_all_openai_api_keys():
+                st.caption("⚠️ Pre tento model nastav `OPENAI_API_KEY` v Streamlit Secrets alebo v sekcii **Nástroje**.")
 
             old_fast = bool(prefs.get("fast_mode", True))
             fast_on = st.toggle(
@@ -13730,7 +14130,8 @@ def render_sidebar(locale: str) -> Optional[Any]:
 
                 diag = inspect_secrets_diagnostics()
                 st.caption(
-                    f"{t['active_keys_label']}: {diag['total_keys']} ({', '.join(diag['masked_keys']) or t['no_key_word']})"
+                    f"Gemini: {diag['total_keys']} ({', '.join(diag['masked_keys']) or t['no_key_word']}) · "
+                    f"OpenAI: {diag.get('openai_total_keys', 0)} ({', '.join(diag.get('openai_masked_keys') or []) or t['no_key_word']})"
                 )
                 manual_k = st.text_input(
                     t["manual_key_label"],
@@ -13739,7 +14140,19 @@ def render_sidebar(locale: str) -> Optional[Any]:
                     key="sidebar_manual_api_key",
                 )
                 if manual_k.strip():
-                    st.session_state["session_api_key"] = manual_k.strip()
+                    if manual_k.strip().startswith("sk-"):
+                        st.session_state["session_openai_api_key"] = manual_k.strip()
+                    else:
+                        st.session_state["session_api_key"] = manual_k.strip()
+
+                manual_oa_k = st.text_input(
+                    "OpenAI API kľúč (voliteľné)",
+                    type="password",
+                    placeholder="sk-...",
+                    key="sidebar_manual_openai_key",
+                )
+                if manual_oa_k.strip():
+                    st.session_state["session_openai_api_key"] = manual_oa_k.strip()
 
                 if st.button(t["privacy_btn"], use_container_width=True, key="btn_sidebar_privacy"):
                     st.session_state.vesper_active_view = "privacy"
@@ -19630,9 +20043,9 @@ def render_help_view(locale: str) -> None:
     help_cases = [
         (
             "🔑 Chýba API kľúč / Chyba kvóty (429) alebo preťaženie (503)",
-            "1. Skontrolujte v bočnom paneli sekciu **Nástroje**, či je aktívny aspoň 1 kľúč (`AIzaSy...`).\n"
-            "2. V Streamlit Secrets odporúčame nastaviť `GEMINI_API_KEYS` s 2–3 záložnými kľúčmi (oddelené čiarkou) — Vesper sa pri 429/503 automaticky prepne.\n"
-            "3. Pri dočasnom preťažení zvoľte rýchlejší model (**Gemini Flash**) alebo zapnite **Rýchlu odpoveď (< 5s)**.",
+            "1. Skontrolujte v bočnom paneli sekciu **Nástroje**, či je aktívny aspoň 1 kľúč Gemini (`AIzaSy...`) alebo OpenAI (`sk-...`).\n"
+            "2. V Streamlit Secrets odporúčame nastaviť `GEMINI_API_KEYS` (2–3 záložné kľúče oddelené čiarkou) a/alebo `OPENAI_API_KEY` pre modely GPT-6.\n"
+            "3. Pri dočasnom preťažení zvoľte rýchlejší model (**Gemini Flash** alebo **GPT-6 Luna**) alebo zapnite **Rýchlu odpoveď (< 5s)**.",
         ),
         (
             "🔊 Chyba hlasu: \"Nepodarilo sa vytvoriť hlasovú nahrávku\"",
@@ -21771,7 +22184,7 @@ def render_live_voice_view(locale: str, theme: str, active_thread: Dict[str, Any
 
 
 def render_missing_key_banner(locale: str, pending_prompt: str) -> None:
-    """Zobrazí čistý návod na vloženie Gemini API kľúča pri prvom použití bez kľúča."""
+    """Zobrazí čistý návod na vloženie Gemini alebo OpenAI API kľúča pri prvom použití bez kľúča."""
     t = get_i18n(locale)
     diag = inspect_secrets_diagnostics()
 
@@ -21782,7 +22195,8 @@ def render_missing_key_banner(locale: str, pending_prompt: str) -> None:
             <p style="font-size:0.88rem; color:var(--v-text-sec); margin-bottom:12px;">{t['no_key_desc']}</p>
             <div style="background:var(--v-code-bg); border:1px solid var(--v-border); border-radius:10px; padding:10px 14px; font-family:'JetBrains Mono',monospace; font-size:0.82rem;">
                 <div style="color:var(--v-text-muted); font-size:0.74rem; margin-bottom:4px;">Streamlit Cloud -> Settings -> Secrets:</div>
-                <span style="color:var(--v-accent-text);">GEMINI_API_KEY = "AIzaSy..."</span>
+                <div><span style="color:var(--v-accent-text);">GEMINI_API_KEY = "AIzaSy..."</span></div>
+                <div><span style="color:var(--v-accent-text);">OPENAI_API_KEY = "sk-..."</span> <span style="color:var(--v-text-muted); font-size:0.72rem;"># voliteľné pre GPT-6</span></div>
                 <div style="color:var(--v-text-muted); font-size:0.72rem; margin-top:6px;">Secrets: {diag['secret_sections'] or '-'}</div>
             </div>
         </div>
@@ -21795,14 +22209,20 @@ def render_missing_key_banner(locale: str, pending_prompt: str) -> None:
         quick_key = st.text_input(
             t["quick_key_lbl"],
             type="password",
-            placeholder="AIzaSy...",
+            placeholder="AIzaSy... alebo sk-...",
             key="inline_quick_api_key",
         )
     with c_go:
         st.markdown("<div style='height:26px;'></div>", unsafe_allow_html=True)
         if st.button(t["activate_btn"], type="primary", use_container_width=True, key="btn_activate_inline"):
-            if quick_key.strip():
-                st.session_state["session_api_key"] = quick_key.strip()
+            qk = quick_key.strip()
+            if qk:
+                if qk.startswith("sk-"):
+                    st.session_state["session_openai_api_key"] = qk
+                    if not is_openai_model(st.session_state.vesper_prefs.get("model", "")):
+                        st.session_state.vesper_prefs["model"] = "gpt-6-luna"
+                else:
+                    st.session_state["session_api_key"] = qk
                 if pending_prompt:
                     st.session_state["auto_prompt"] = pending_prompt
                 st.rerun()
@@ -22864,7 +23284,8 @@ def main() -> None:
 
     if raw_prompt:
         available_keys = get_all_gemini_api_keys()
-        if not available_keys:
+        available_openai_keys = get_all_openai_api_keys()
+        if not available_keys and not available_openai_keys:
             if resend_media:
                 st.session_state["vesper_resend_media"] = resend_media
             with chat_col:
@@ -22949,7 +23370,7 @@ def main() -> None:
 
         # Automatický názov nového vlákna
         if len(messages) <= 2 or current_thread.get("title") in ("Nový rozhovor", "New thread", t["new_chat"], t["incognito_btn"], ""):
-            current_thread["title"] = generate_smart_title(expanded_prompt, available_keys)
+            current_thread["title"] = generate_smart_title(expanded_prompt, available_keys) if available_keys else (expanded_prompt.strip()[:48] or t["new_chat"])
 
         if not is_incognito:
             _write_query_params(get_active_workspace_id(), active_id)
@@ -23099,11 +23520,12 @@ def main() -> None:
                         st.stop()
 
             # Spoločná príprava kontextu pre textovú / A/B odpoveď
-            used_model_name = "gemini-4-neon" if is_audit_turn else prefs.get("model", DEFAULT_MODEL)
+            default_audit_model = "gpt-6.3-astra" if (not available_keys and available_openai_keys) else "gemini-4-neon"
+            used_model_name = default_audit_model if is_audit_turn else prefs.get("model", DEFAULT_MODEL)
             is_fast = False if is_audit_turn else bool(prefs.get("fast_mode", True))
             web_enabled = bool(current_thread.get("web_search", False))
             api_messages_for_turn = list(messages[:-1]) + [{**user_msg, "content": model_user_prompt}]
-            api_contents = build_api_contents(api_messages_for_turn, fast_mode=is_fast)
+            api_contents = build_api_contents(api_messages_for_turn, fast_mode=is_fast) if available_keys else []
             target_pmeta = get_persona_meta(target_persona)
             persona_prompt = target_pmeta["prompt"]
             lang_directive = (
@@ -23147,30 +23569,52 @@ def main() -> None:
                     )
                     with _ab_spin_ctx:
                         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ab_pool:
-                            fut_a = ab_pool.submit(
-                                run_single_gemini_reply,
-                                available_keys,
-                                model_a,
-                                api_contents,
-                                full_instruction,
-                                web_enabled,
-                                temp_val,
-                                target_persona,
-                                is_fast,
-                                dead_snap,
-                            )
-                            fut_b = ab_pool.submit(
-                                run_single_gemini_reply,
-                                available_keys,
-                                model_b,
-                                api_contents,
-                                instr_b,
-                                web_enabled,
-                                temp_b,
-                                persona_b,
-                                False,
-                                dead_snap,
-                            )
+                            if is_openai_model(model_a):
+                                fut_a = ab_pool.submit(
+                                    run_single_openai_reply,
+                                    available_openai_keys,
+                                    model_a,
+                                    _build_openai_messages(api_messages_for_turn, full_instruction, fast_mode=is_fast),
+                                    temp_val,
+                                    target_persona,
+                                    is_fast,
+                                )
+                            else:
+                                fut_a = ab_pool.submit(
+                                    run_single_gemini_reply,
+                                    available_keys,
+                                    model_a,
+                                    api_contents,
+                                    full_instruction,
+                                    web_enabled,
+                                    temp_val,
+                                    target_persona,
+                                    is_fast,
+                                    dead_snap,
+                                )
+                            if is_openai_model(model_b):
+                                fut_b = ab_pool.submit(
+                                    run_single_openai_reply,
+                                    available_openai_keys,
+                                    model_b,
+                                    _build_openai_messages(api_messages_for_turn, instr_b, fast_mode=False),
+                                    temp_b,
+                                    persona_b,
+                                    False,
+                                )
+                            else:
+                                fut_b = ab_pool.submit(
+                                    run_single_gemini_reply,
+                                    available_keys,
+                                    model_b,
+                                    api_contents,
+                                    instr_b,
+                                    web_enabled,
+                                    temp_b,
+                                    persona_b,
+                                    False,
+                                    dead_snap,
+                                )
                             res_a = fut_a.result()
                             res_b = fut_b.result()
 
@@ -23238,16 +23682,31 @@ def main() -> None:
                 fallback_notice: Optional[str] = None
                 t_req_start = time.perf_counter()
 
-                stream_gen = robust_stream_gemini(
-                    api_keys=available_keys,
-                    selected_model=used_model_name,
-                    api_contents=api_contents,
-                    system_instruction=full_instruction,
-                    web_search=web_enabled,
-                    temperature=temp_val,
-                    persona="thinker" if is_audit_turn else target_persona,
-                    fast_mode=is_fast,
-                )
+                if is_openai_model(used_model_name):
+                    oa_msgs = _build_openai_messages(api_messages_for_turn, full_instruction, fast_mode=is_fast)
+                    stream_gen = robust_stream_openai(
+                        api_keys=available_openai_keys,
+                        selected_model=used_model_name,
+                        oa_messages=oa_msgs,
+                        temperature=temp_val,
+                        persona="thinker" if is_audit_turn else target_persona,
+                        fast_mode=is_fast,
+                    )
+                elif available_keys:
+                    stream_gen = robust_stream_gemini(
+                        api_keys=available_keys,
+                        selected_model=used_model_name,
+                        api_contents=api_contents,
+                        system_instruction=full_instruction,
+                        web_search=web_enabled,
+                        temperature=temp_val,
+                        persona="thinker" if is_audit_turn else target_persona,
+                        fast_mode=is_fast,
+                    )
+                else:
+                    def _no_gemini_gen():
+                        yield ("error", None, used_model_name, f"Pre model `{used_model_name}` chýba Gemini API kľúč. Prepni v bočnom paneli na model **GPT-6 Luna** (OpenAI) alebo pridaj `GEMINI_API_KEY`.")
+                    stream_gen = _no_gemini_gen()
 
                 last_paint = 0.0
                 got_chunk = False
