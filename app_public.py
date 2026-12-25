@@ -21984,7 +21984,9 @@ def main() -> None:
             with hero_center:
                 with st.container(border=True):
                     st.markdown("<span class='vesper-pill-hook' style='display:none;'></span>", unsafe_allow_html=True)
-                    c_plus, c_inp, c_mode, c_live, c_send = st.columns([1.05, 4.35, 1.55, 1.35, 0.78])
+                    st.markdown("<style>.st-key-hero_send_btn button{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#06201d!important}</style>", unsafe_allow_html=True)
+                    c_inp = st.container()
+                    c_plus, c_menu, _, c_send = st.columns([1.05, 1.05, 5.9, 0.78])
                     with c_plus:
                         if hasattr(st, "popover"):
                             with st.popover("＋", use_container_width=True):
@@ -22071,7 +22073,7 @@ def main() -> None:
                             key="hero_prompt_input",
                             on_change=_submit_hero_prompt,
                         )
-                    with c_mode:
+                    with c_menu, st.popover("☰", use_container_width=True):
                         p_keys = get_all_persona_keys()
                         cur_p = current_thread.get("persona", "general")
                         if cur_p not in p_keys:
@@ -22085,7 +22087,6 @@ def main() -> None:
                                 if k == "general"
                                 else get_persona_label(k, locale).split()[0]
                             ),
-                            label_visibility="collapsed",
                             key=f"hero_persona_sel_{active_id}",
                         )
                         if picked_p != cur_p:
@@ -22094,7 +22095,6 @@ def main() -> None:
                                 current_thread["folder"] = get_persona_meta(picked_p)["folder"]
                             if not is_incognito:
                                 save_workspace_to_db()
-                    with c_live:
                         if st.button(
                             f"🎙 {t['live_btn_label']}",
                             key="hero_live_btn",
