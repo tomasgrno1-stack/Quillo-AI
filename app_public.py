@@ -6570,8 +6570,13 @@ def get_active_workspace_id() -> str:
     if auth_ws:
         st.session_state["vesper_workspace_id"] = auth_ws
         return auth_ws
-    priv_ws = f"p_{uuid.uuid4().hex[:12]}"
+    # k_ ID ostava v adrese, takze chaty prezijú obnovenie stranky. Odkaz je sukromny!
+    priv_ws = f"k_{uuid.uuid4().hex}"
     st.session_state["vesper_workspace_id"] = priv_ws
+    try:
+        st.query_params["ws"] = priv_ws
+    except Exception:
+        pass
     return priv_ws
 
 
@@ -6608,9 +6613,45 @@ def _get_vesper_db_path() -> str:
     return _VESPER_DB_PATH_CACHE
 
 
+def _database_url() -> str:
+    try:
+        if "DATABASE_URL" in st.secrets:
+            return str(st.secrets["DATABASE_URL"]).strip()
+    except Exception:
+        pass
+    return os.environ.get("DATABASE_URL", "").strip()
+
+
+class _PgConn:
+    """PostgreSQL s rovnakym rozhranim, ake appka pouziva pri SQLite."""
+
+    def __init__(self, url: str):
+        import psycopg2
+
+        self._conn = psycopg2.connect(url, connect_timeout=10)
+        self.execute(
+            "CREATE TABLE IF NOT EXISTS vesper_workspaces (workspace_id TEXT PRIMARY KEY, "
+            "payload_json TEXT NOT NULL, updated_at DOUBLE PRECISION NOT NULL)"
+        )
+        self.commit()
+
+    def execute(self, sql: str, params: tuple = ()):
+        cur = self._conn.cursor()
+        cur.execute(sql.replace("?", "%s"), params)
+        return cur
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
 def _connect_vesper_db() -> sqlite3.Connection:
     """Otvorí SQLite spojenie v rýchlom WAL režime, zabezpečí tabuľku a zmaže starý neizolovaný 'default' záznam."""
     global _VESPER_LEGACY_DEFAULT_PURGED
+    if _database_url():
+        return _PgConn(_database_url())
     db_path = _get_vesper_db_path()
     conn = sqlite3.connect(db_path, timeout=5.0, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")
@@ -6740,13 +6781,18 @@ def load_workspace_from_db(workspace_id: str) -> Optional[Dict[str, Any]]:
             return None
         parsed["updated_at"] = float(row[1]) if row[1] else time.time()
         return parsed
-    except Exception:
+    except Exception as exc:
+        log.error("nacitanie zlyhalo: %s", type(exc).__name__)
+        st.session_state["vesper_load_failed"] = True
+        st.error("Uložené rozhovory sa nepodarilo načítať. Obnov stránku.")
         return None
 
 
 def save_workspace_to_db(workspace_id: Optional[str] = None) -> bool:
     """Uloží konverzácie, pamäť a nastavenia do lokálnej SQLite databázy (< 2 ms)."""
     ws_id = _sanitize_workspace_id(workspace_id or get_active_workspace_id())
+    if st.session_state.get("vesper_load_failed"):
+        return False  # neprepis ulozene chaty prazdnym stavom
     try:
         payload = {
             "vesper_db_version": 1,
@@ -6798,7 +6844,9 @@ def save_workspace_to_db(workspace_id: Optional[str] = None) -> bool:
             conn.close()
         st.session_state["vesper_last_saved_at"] = now_ts
         return True
-    except Exception:
+    except Exception as exc:
+        log.error("ulozenie zlyhalo: %s", type(exc).__name__)
+        st.toast("Rozhovor sa nepodarilo uložiť!", icon="⚠️")
         return False
 
 
@@ -22769,6 +22817,7 @@ def main() -> None:
 
         if not is_incognito:
             _write_query_params(get_active_workspace_id(), active_id)
+            save_workspace_to_db()
 
         with chat_col:
             with st.chat_message("user"):
