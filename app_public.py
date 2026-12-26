@@ -7877,6 +7877,29 @@ def create_new_thread(persona_id: str = "architect", locale: str = "sk", incogni
     return tid
 
 
+def open_home_on_start() -> None:
+    """Pri kazdom novom spusteni ukaze hlavnu obrazovku; stare chaty ostanu v paneli."""
+    if st.session_state.get("vesper_home_opened"):
+        return
+    st.session_state["vesper_home_opened"] = True
+    threads = st.session_state.vesper_threads
+    empty = next((tid for tid, th in threads.items()
+                  if not th.get("messages") and not th.get("incognito")), None)
+    if empty:
+        st.session_state.vesper_active_thread = empty
+        st.session_state.vesper_active_view = "chat"
+    else:
+        locale = st.session_state.get("vesper_prefs", {}).get("locale", "sk")
+        create_new_thread("general", locale)
+    try:
+        st.query_params.pop("chat", None)
+    except Exception:
+        pass
+
+
+open_home_on_start()
+
+
 def record_model_usage(model_name: str, latency_sec: float, mode: str = "chat") -> None:
     """Zaznamená výkon a použitie modelu pre analytický prehľad."""
     try:
