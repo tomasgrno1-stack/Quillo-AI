@@ -170,9 +170,8 @@ LIVE_MODELS: List[str] = [
 ]
 
 IMAGE_MODELS: List[str] = [
-    "gemini-3.8-flash-image",
-    "gemini-2.5-flash-image",
-    "gemini-3.1-flash-image-preview",
+    "gemini-3.1-flash-lite-image",
+    "gemini-3.1-flash-image",
 ]
 
 VIDEO_MODELS: List[str] = [
@@ -8497,6 +8496,9 @@ def should_handle_as_image_request(prompt_text: str, force_flag: bool = False) -
         return False
     if re.match(r"^/(?:obrazok|image|img|nakresli|plagat)\b", low):
         return True
+    # Bez zaskrtavacieho policka musi stacit bezna veta.
+    if re.match(r"^(?:nakresli|namaľuj|namaluj)\b", low) or re.search(r"\b(vytvor|vygeneruj|sprav|urob)\b.{0,30}\b(obrázky|obrazky)\b", low):
+        return True
     # Vylúčime požiadavky na kód / SVG / HTML rozhrania
     if any(tok in low for tok in ("svg", "html", "css", "mermaid", "python", "react", "javascript", "kód", "code")):
         return False
@@ -13717,106 +13719,15 @@ def render_sidebar(locale: str) -> Optional[Any]:
                     save_workspace_to_db()
 
         # Nahrávanie príloh (viacero súborov naraz + .zip / .docx)
-        uploaded_file = st.file_uploader(
-            t["attach_label"],
-            type=["png", "jpg", "jpeg", "webp", "pdf", "docx", "zip", "txt", "md", "py", "ts", "tsx", "js", "csv", "json", "sql", "html"],
-            accept_multiple_files=True,
-            key="vesper_file_uploader",
-        )
+        uploaded_file = None
 
         # Premenovanie aktívneho vlákna, Priečinok, Odkaz, Priestor a API kľúč
         if current_thread:
             cur_is_incog = bool(current_thread.get("incognito", False))
-            with st.expander(t["expander_tools"]):
-                new_t_title = st.text_input(
-                    t["thread_title_label"],
-                    value=current_thread.get("title", ""),
-                    key=f"rename_inp_{active_id}",
-                )
-                if new_t_title.strip() and new_t_title.strip() != current_thread.get("title"):
-                    current_thread["title"] = new_t_title.strip()
-                    if not cur_is_incog:
-                        save_workspace_to_db()
-
-                all_f = get_all_folder_options(locale)
-                f_keys = list(all_f.keys())
-                cur_f = current_thread.get("folder", "analysis")
-                if cur_f not in f_keys:
-                    cur_f = f_keys[0]
-                picked_f = st.selectbox(
-                    t["thread_folder_lbl"],
-                    options=f_keys,
-                    index=f_keys.index(cur_f),
-                    format_func=lambda fid: all_f.get(fid, fid),
-                    key=f"thread_folder_sel_{active_id}",
-                )
-                if picked_f != current_thread.get("folder"):
-                    current_thread["folder"] = picked_f
-                    if not cur_is_incog:
-                        save_workspace_to_db()
-
-                cur_ws = get_active_workspace_id()
-                if not cur_is_incog and not cur_ws.startswith(("p_", "u_")) and cur_ws != "default":
-                    share_suffix = f"?ws={cur_ws}&chat={active_id}"
-                    st.caption(t["share_link_lbl"])
-                    st.code(share_suffix, language="text")
-                    st.caption(t["share_link_help"])
-
-                ws_input = st.text_input(
-                    t["workspace_id_label"],
-                    value=cur_ws,
-                    help=t["workspace_id_help"],
-                    key="sidebar_ws_id_input",
-                )
-                if st.button(t["switch_workspace_btn"], use_container_width=True, key="btn_switch_ws"):
-                    target_ws = _sanitize_workspace_id(ws_input)
-                    if target_ws and target_ws != "default" and target_ws != cur_ws:
-                        st.session_state["vesper_workspace_id"] = target_ws
-                        st.session_state["vesper_db_hydrated"] = False
-                        for clear_k in ("vesper_threads", "vesper_knowledge", "vesper_custom_folders", "vesper_custom_workflows", "vesper_custom_personas", "vesper_bookmarks", "vesper_brand_kit", "vesper_web_watches", "vesper_flashcards", "vesper_pipelines", "vesper_slash_packs", "vesper_feedback_log", "vesper_briefing_items", "vesper_usage_log", "vesper_habits", "vesper_habit_logs", "vesper_time_capsules", "vesper_gift_contacts", "vesper_fitness_logs", "vesper_prefs", "vesper_active_thread", "vesper_last_saved_at", "vesper_browser_pull_done", "vesper_browser_last_pushed_hash", "vesper_browser_bridge_armed", "vesper_browser_manual_pull", "vesper_browser_force_push"):
-                            st.session_state.pop(clear_k, None)
-                        _write_query_params(target_ws, None)
-                        init_workspace_state()
-                        st.rerun()
-
-                diag = inspect_secrets_diagnostics()
-                st.caption(
-                    f"{t['active_keys_label']}: {diag['total_keys']} ({', '.join(diag['masked_keys']) or t['no_key_word']})"
-                )
-                manual_k = st.text_input(
-                    t["manual_key_label"],
-                    type="password",
-                    placeholder="AIzaSy...",
-                    key="sidebar_manual_api_key",
-                )
-                if manual_k.strip():
-                    st.session_state["session_api_key"] = manual_k.strip()
-
-                if st.button(t["privacy_btn"], use_container_width=True, key="btn_sidebar_privacy"):
-                    st.session_state.vesper_active_view = "privacy"
-                    st.rerun()
-
-        sb_q1, sb_q2 = st.columns(2)
-        with sb_q1:
-            is_cmd_open = bool(st.session_state.get("vesper_cmd_palette_open", False))
-            if st.button(
-                t["cmd_palette_btn"],
-                type="primary" if is_cmd_open else "secondary",
-                use_container_width=True,
-                key="nav_cmd_palette",
-            ):
-                st.session_state["vesper_cmd_palette_open"] = not is_cmd_open
+            if st.button(t["privacy_btn"], use_container_width=True, key="btn_sidebar_privacy"):
+                st.session_state.vesper_active_view = "privacy"
                 st.rerun()
-        with sb_q2:
-            is_zen = bool(st.session_state.get("vesper_zen_mode", False))
-            if st.button(
-                t["zen_mode_btn"],
-                type="primary" if is_zen else "secondary",
-                use_container_width=True,
-                key="nav_zen_mode",
-            ):
-                st.session_state["vesper_zen_mode"] = not is_zen
-                st.rerun()
+
 
     return uploaded_file
 
@@ -19622,16 +19533,10 @@ def render_feedback_view(locale: str) -> None:
                 if res.get("ok"):
                     st.success(t["fb_sent_ok"])
                 else:
-                    st.info(t["fb_mailto_note"])
+                    st.error("E-mail sa nepodarilo odoslať. " + str(res.get("error") or "V Streamlit Secrets chýbajú SMTP_HOST, SMTP_USER a SMTP_PASS."))
 
         st.markdown("---")
-        mailto_url = _build_feedback_mailto_url(fb_cat, fb_subj, fb_msg, fb_email, diag_text)
-        fc1, fc2 = st.columns([2.2, 1.0])
-        with fc1:
-            if hasattr(st, "link_button"):
-                st.link_button(t["fb_mailto_btn"], url=mailto_url, use_container_width=True)
-            else:
-                st.markdown(f"[{t['fb_mailto_btn']}]({mailto_url})")
+        fc2 = st.container()
         with fc2:
             txt_backup = (
                 f"To: {FEEDBACK_TARGET_EMAIL}\n"
@@ -22023,64 +21928,6 @@ def main() -> None:
                                     accept_multiple_files=True,
                                     key="vesper_hero_file_uploader",
                                 )
-                                st.checkbox(
-                                    t["img_mode_toggle"],
-                                    value=bool(st.session_state.get("vesper_force_image_mode", False)),
-                                    key="vesper_force_image_mode",
-                                )
-                                ab_on_hero = st.checkbox(
-                                    t["ab_toggle"],
-                                    value=bool(st.session_state.get("vesper_ab_mode", False)),
-                                    key="vesper_hero_ab_chk",
-                                )
-                                st.session_state["vesper_ab_mode"] = ab_on_hero
-                                if ab_on_hero:
-                                    m_ids = [m["id"] for m in SUPPORTED_MODELS]
-                                    cur_b = st.session_state.get("vesper_ab_model_b", "gemini-4-neon")
-                                    if cur_b not in m_ids:
-                                        cur_b = "gemini-4-neon"
-                                    st.session_state["vesper_ab_model_b"] = st.selectbox(
-                                        t["ab_model_b_lbl"],
-                                        options=m_ids,
-                                        index=m_ids.index(cur_b),
-                                        format_func=lambda mid: next(
-                                            (m["label"] for m in SUPPORTED_MODELS if m["id"] == mid), mid
-                                        ),
-                                        key="vesper_hero_ab_model_b",
-                                    )
-                                    pb_opts = ["__same__"] + get_all_persona_keys()
-                                    cur_pb = st.session_state.get("vesper_ab_persona_b", "__same__")
-                                    if cur_pb not in pb_opts:
-                                        cur_pb = "__same__"
-                                    st.session_state["vesper_ab_persona_b"] = st.selectbox(
-                                        t["ab_persona_b_lbl"],
-                                        options=pb_opts,
-                                        index=pb_opts.index(cur_pb),
-                                        format_func=lambda pk: "Same" if pk == "__same__" else get_persona_label(pk, locale),
-                                        key="vesper_hero_ab_persona_b",
-                                    )
-                                pii_h = st.checkbox(
-                                    t["pii_toggle"],
-                                    value=bool(st.session_state.get("vesper_pii_shield", False)),
-                                    help=t["pii_help"],
-                                    key="vesper_hero_pii_chk",
-                                )
-                                st.session_state["vesper_pii_shield"] = pii_h
-                                h_opt_in = st.text_input(
-                                    t["opt_prompt_btn"],
-                                    placeholder=t["opt_prompt_ph"],
-                                    key="hero_opt_draft",
-                                )
-                                if st.button(t["opt_apply_btn"], use_container_width=True, key="btn_hero_opt_go") and h_opt_in.strip():
-                                    o_keys = get_all_gemini_api_keys()
-                                    expanded_o = _optimize_prompt_with_gemini(o_keys, h_opt_in.strip(), locale=locale) if o_keys else h_opt_in.strip()
-                                    st.session_state["auto_prompt"] = expanded_o or h_opt_in.strip()
-                                    st.rerun()
-                                if hasattr(st, "audio_input"):
-                                    dictated_audio_clip = st.audio_input(
-                                        t["dictate_lbl"],
-                                        key="vesper_hero_dictate_mic",
-                                    )
                                 if st.checkbox(t["pom_title"], value=False, key="hero_pom_chk"):
                                     components.html(
                                         _build_pomodoro_widget_html(
@@ -22620,85 +22467,7 @@ def main() -> None:
                         )
 
             # Lišta rýchlych nástrojov tesne nad písacím poľom: A/B duel + Obrázok + Anonymizér + Optimizer + Pomodoro + Diktovanie + Live
-            c_chat_ab, c_chat_ab_b, c_chat_img, c_chat_pii, c_chat_opt, c_chat_pom, c_chat_dict, c_chat_live = st.columns([0.9, 1.25, 1.0, 1.1, 0.9, 0.85, 0.85, 0.9])
-            with c_chat_ab:
-                ab_on_chat = st.checkbox(
-                    t["ab_toggle"],
-                    value=bool(st.session_state.get("vesper_ab_mode", False)),
-                    key="vesper_chat_ab_chk",
-                )
-                st.session_state["vesper_ab_mode"] = ab_on_chat
-            with c_chat_ab_b:
-                if ab_on_chat:
-                    m_ids = [m["id"] for m in SUPPORTED_MODELS]
-                    cur_b = st.session_state.get("vesper_ab_model_b", "gemini-4-neon")
-                    if cur_b not in m_ids:
-                        cur_b = "gemini-4-neon"
-                    st.session_state["vesper_ab_model_b"] = st.selectbox(
-                        t["ab_model_b_lbl"],
-                        options=m_ids,
-                        index=m_ids.index(cur_b),
-                        format_func=lambda mid: next(
-                            (m["label"] for m in SUPPORTED_MODELS if m["id"] == mid), mid
-                        ),
-                        label_visibility="collapsed",
-                        key="vesper_chat_ab_model_b",
-                    )
-                    pb_opts_c = ["__same__"] + get_all_persona_keys()
-                    cur_pb_c = st.session_state.get("vesper_ab_persona_b", "__same__")
-                    if cur_pb_c not in pb_opts_c:
-                        cur_pb_c = "__same__"
-                    st.session_state["vesper_ab_persona_b"] = st.selectbox(
-                        t["ab_persona_b_lbl"],
-                        options=pb_opts_c,
-                        index=pb_opts_c.index(cur_pb_c),
-                        format_func=lambda pk: f"B: Same" if pk == "__same__" else f"B: {get_persona_label(pk, locale)}",
-                        label_visibility="collapsed",
-                        key="vesper_chat_ab_persona_b",
-                    )
-            with c_chat_img:
-                st.checkbox(
-                    t["img_mode_toggle"],
-                    value=bool(st.session_state.get("vesper_force_image_mode", False)),
-                    key="vesper_force_image_mode",
-                )
-            with c_chat_pii:
-                pii_chat = st.checkbox(
-                    t["pii_toggle"],
-                    value=bool(st.session_state.get("vesper_pii_shield", False)),
-                    help=t["pii_help"],
-                    key="vesper_chat_pii_chk",
-                )
-                st.session_state["vesper_pii_shield"] = pii_chat
-            with c_chat_opt:
-                if hasattr(st, "popover"):
-                    with st.popover(t["opt_prompt_btn"], use_container_width=True):
-                        c_opt_draft = st.text_area(
-                            t["opt_prompt_ph"],
-                            height=85,
-                            key="chat_opt_draft",
-                            label_visibility="collapsed",
-                        )
-                        if st.button(t["opt_prompt_btn"], use_container_width=True, key="btn_chat_opt_expand") and c_opt_draft.strip():
-                            o_keys_c = get_all_gemini_api_keys()
-                            st.session_state["vesper_opt_preview"] = (
-                                _optimize_prompt_with_gemini(o_keys_c, c_opt_draft.strip(), locale=locale)
-                                if o_keys_c
-                                else c_opt_draft.strip()
-                            )
-                        opt_prev = st.session_state.get("vesper_opt_preview", "")
-                        if opt_prev:
-                            opt_edited = st.text_area(
-                                "Optimized",
-                                value=opt_prev,
-                                height=110,
-                                key="chat_opt_preview_ta",
-                                label_visibility="collapsed",
-                            )
-                            if st.button(t["opt_apply_btn"], type="primary", use_container_width=True, key="btn_chat_opt_send"):
-                                st.session_state["auto_prompt"] = opt_edited.strip() or opt_prev
-                                st.session_state.pop("vesper_opt_preview", None)
-                                st.rerun()
+            c_chat_pom, c_chat_live, _ = st.columns([1, 1, 5])
             with c_chat_pom:
                 if hasattr(st, "popover"):
                     with st.popover(t["pom_toggle"], use_container_width=True):
@@ -22709,13 +22478,6 @@ def main() -> None:
                                 str(current_thread.get("title") or "Focus Sprint"),
                             ),
                             height=195,
-                        )
-            with c_chat_dict:
-                if hasattr(st, "popover") and hasattr(st, "audio_input"):
-                    with st.popover(f"🎙 {t['dictate_btn']}", use_container_width=True):
-                        dictated_audio_clip = st.audio_input(
-                            t["dictate_lbl"],
-                            key="vesper_chat_dictate_mic",
                         )
             with c_chat_live:
                 if st.button(
@@ -23145,7 +22907,9 @@ def main() -> None:
                         st.rerun()
                     else:
                         wait_slot.empty()
-                        st.error(f"**{t['img_err_prefix']}**\n\n{img_res.get('error', '')}")
+                        st.error("Obrázok sa nepodarilo vytvoriť. Generovanie obrázkov v Gemini API vyžaduje zapnuté platby (billing).")
+                        with st.expander("Technické detaily"):
+                            st.text(str(img_res.get("error", "")))
                         if messages and messages[-1]["role"] == "user":
                             messages.pop()
                             if not is_incognito:
