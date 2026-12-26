@@ -6426,6 +6426,17 @@ _VESPER_DB_PATH_CACHE: Optional[str] = None
 _VESPER_LEGACY_DEFAULT_PURGED: bool = False
 
 
+import logging
+
+log = logging.getLogger("vesper")
+if not log.handlers:
+    handler = logging.StreamHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s vesper: %(message)s"))
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
+    log.propagate = False
+
+
 def _sanitize_workspace_id(raw_id: Any) -> str:
     """Vyčistí identifikátor pracovného priestoru na bezpečný alfanumerický tvar."""
     txt = str(raw_id or "").strip()
@@ -6782,7 +6793,7 @@ def load_workspace_from_db(workspace_id: str) -> Optional[Dict[str, Any]]:
         parsed["updated_at"] = float(row[1]) if row[1] else time.time()
         return parsed
     except Exception as exc:
-        log.error("nacitanie zlyhalo: %s", type(exc).__name__)
+        log.error("nacitanie zlyhalo: %s: %s", type(exc).__name__, re.sub(r"postgres(ql)?://\S+|password=\S+", "***", str(exc)))
         st.session_state["vesper_load_failed"] = True
         st.error("Uložené rozhovory sa nepodarilo načítať. Obnov stránku.")
         return None
@@ -11674,16 +11685,6 @@ def _stop_generation() -> None:
         save_workspace_to_db()
 
 
-import logging
-
-log = logging.getLogger("vesper")
-if not log.handlers:
-    handler = logging.StreamHandler()
-    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s vesper: %(message)s"))
-    log.addHandler(handler)
-    log.setLevel(logging.INFO)
-    log.propagate = False
-
 PDF_HINT = ("Ak odpovedáš z priloženého PDF, pri každom tvrdení uveď číslo strany v tvare (s. 3). "
             "Ak informácia v dokumente nie je, povedz to a stranu si nevymýšľaj.")
 
@@ -11704,6 +11705,18 @@ def friendly_error(detail: str) -> str:
     return "Odpoveď sa nepodarilo získať. Skús to znova."
 
 
+def _today_note() -> str:
+    from datetime import datetime
+    try:
+        from zoneinfo import ZoneInfo
+
+        now = datetime.now(ZoneInfo("Europe/Bratislava"))
+    except Exception:
+        now = datetime.now()
+    return (f"Dnešný dátum je {now.day}. {now.month}. {now.year}, čas {now:%H:%M} (Slovensko). "
+            "Pri výpočtoch s dátumami vychádzaj z tohto údaju.")
+
+
 def robust_stream_gemini(
     api_keys: List[str],
     selected_model: str,
@@ -11722,6 +11735,7 @@ def robust_stream_gemini(
       - Používa TTL cache nedostupných modelov a cooldown vyčerpaných (model, kľúč) dvojíc
       - Pri špičke 503 prepína na ďalšie modely a pri zlyhaní skúša čerstvé kľúče bez 429
     """
+    system_instruction = _today_note() + "\n\n" + (system_instruction or "")
     if not HAS_GENAI or genai is None or types is None:
         yield (
             "error",
