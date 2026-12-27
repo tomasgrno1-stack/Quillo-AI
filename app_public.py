@@ -7898,6 +7898,113 @@ def open_home_on_start() -> None:
 
 
 open_home_on_start()
+billing_sidebar()
+
+
+# ---- Predplatne (Google prihlasenie + Stripe). Zapne sa az po doplneni Secrets. ----
+FREE_DAILY_LIMIT = 20
+
+
+def _secret(name: str) -> str:
+    try:
+        return str(st.secrets[name]).strip() if name in st.secrets else ""
+    except Exception:
+        return ""
+
+
+def _billing_on() -> bool:
+    return bool(_secret("STRIPE_SECRET_KEY") and _secret("STRIPE_PAYMENT_LINK"))
+
+
+def _login_email() -> str:
+    """Len overeny e-mail z st.login, nie z hlaviciek."""
+    try:
+        if st.user.is_logged_in and st.user.get("email_verified", False):
+            return str(st.user.email)
+    except Exception:
+        pass
+    return ""
+
+
+def _stripe_get(path: str, params: dict) -> dict:
+    req = urllib.request.Request(
+        f"https://api.stripe.com/v1/{path}?{urllib.parse.urlencode(params)}",
+        headers={"Authorization": "Bearer " + _secret("STRIPE_SECRET_KEY")},
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return json.load(resp)
+
+
+def _is_premium(email: str) -> bool:
+    cached = st.session_state.get("vesper_premium")
+    if cached and cached[0] == email and time.time() - cached[1] < 300:
+        return cached[2]
+    active = False
+    try:
+        for cust in _stripe_get("customers", {"email": email, "limit": 10})["data"]:
+            subs = _stripe_get("subscriptions", {"customer": cust["id"], "status": "all"})["data"]
+            active = active or any(x["status"] in ("active", "trialing") for x in subs)
+    except Exception as exc:
+        log.error("stripe zlyhal: %s", type(exc).__name__)
+        return False
+    st.session_state["vesper_premium"] = (email, time.time(), active)
+    return active
+
+
+def _count_free_message(email: str) -> bool:
+    """Zapocita spravu; False, ak je denny limit vycerpany."""
+    try:
+        key = f"{email}|{time.strftime('%Y-%m-%d')}"
+        conn = _connect_vesper_db()
+        try:
+            conn.execute("CREATE TABLE IF NOT EXISTS vesper_usage (user_day TEXT PRIMARY KEY, n INTEGER NOT NULL)")
+            row = conn.execute(
+                "INSERT INTO vesper_usage (user_day, n) VALUES (?, 1) "
+                "ON CONFLICT (user_day) DO UPDATE SET n = vesper_usage.n + 1 RETURNING n",
+                (key,),
+            ).fetchone()
+            conn.commit()
+        finally:
+            conn.close()
+        return row[0] <= FREE_DAILY_LIMIT
+    except Exception as exc:
+        log.error("pocitadlo zlyhalo: %s", type(exc).__name__)
+        return True
+
+
+def _upgrade_url(email: str) -> str:
+    link = _secret("STRIPE_PAYMENT_LINK")
+    return link + ("&" if "?" in link else "?") + urllib.parse.urlencode({"locked_prefilled_email": email})
+
+
+def billing_sidebar() -> None:
+    if not _billing_on():
+        return
+    email = _login_email()
+    with st.sidebar:
+        if not email:
+            st.button("Prihlásiť sa cez Google", on_click=st.login, key="billing_login")
+            return
+        if _is_premium(email):
+            st.caption("⭐ Predplatné je aktívne")
+        else:
+            st.link_button("⭐ Získať predplatné", _upgrade_url(email))
+        st.button("Odhlásiť", on_click=st.logout, key="billing_logout")
+
+
+def billing_gate() -> None:
+    """Zastavi odoslanie spravy, ak pouzivatel nema narok."""
+    if not _billing_on():
+        return
+    email = _login_email()
+    if not email:
+        st.warning("Na písanie sa prihlás cez Google v bočnom paneli.")
+        st.stop()
+    if _is_premium(email) or _count_free_message(email):
+        return
+    st.warning(f"Dnešný limit {FREE_DAILY_LIMIT} správ je vyčerpaný.")
+    st.link_button("⭐ Získať predplatné", _upgrade_url(email))
+    st.stop()
 
 
 def record_model_usage(model_name: str, latency_sec: float, mode: str = "chat") -> None:
@@ -22764,6 +22871,7 @@ def main() -> None:
     )
 
     if raw_prompt:
+        billing_gate()
         available_keys = get_all_gemini_api_keys()
         if not available_keys:
             if resend_media:
