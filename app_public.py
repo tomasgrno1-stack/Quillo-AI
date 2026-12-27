@@ -13691,6 +13691,14 @@ def render_sidebar(locale: str) -> Optional[Any]:
 
         # Zobrazenie vlákien s čistými neorezanými ikonami
         default_titles = {"Nový rozhovor", "New thread", t["new_chat"], t["incognito_btn"]}
+        trash = st.session_state.get("vesper_trash")
+        if trash and trash[0] == get_active_workspace_id():
+            if st.button("↩ Vrátiť zmazaný chat", use_container_width=True, key="undo_delete"):
+                threads[trash[1]] = trash[2]
+                st.session_state.pop("vesper_trash", None)
+                st.session_state.vesper_active_thread = trash[1]
+                save_workspace_to_db()
+                st.rerun()
         for item in filtered_threads[:18]:
             tid = item["id"]
             is_active = tid == active_id
@@ -13727,12 +13735,19 @@ def render_sidebar(locale: str) -> Optional[Any]:
                         save_workspace_to_db()
                         st.rerun()
             with c_del:
-                if st.button(
-                    "✕",
+                asking = st.session_state.get("vesper_confirm_del") == tid
+                clicked = st.button(
+                    "Áno?" if asking else "✕",
                     help=t["delete_help"],
                     use_container_width=True,
                     key=f"del_thread_{tid}",
-                ):
+                )
+                if clicked and not asking:
+                    st.session_state["vesper_confirm_del"] = tid
+                    st.rerun()
+                elif clicked:
+                    st.session_state.pop("vesper_confirm_del", None)
+                    st.session_state["vesper_trash"] = (get_active_workspace_id(), tid, dict(item, messages=list(item.get("messages", []))))
                     if len(threads) > 1:
                         del threads[tid]
                         if active_id == tid:
