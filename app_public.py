@@ -7895,6 +7895,8 @@ def open_home_on_start() -> None:
         st.query_params.pop("chat", None)
     except Exception:
         pass
+    if _read_query_page() == "privacy":
+        st.session_state.vesper_active_view = "privacy"
 
 
 open_home_on_start()
