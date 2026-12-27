@@ -7921,7 +7921,6 @@ def account_sidebar() -> None:
             st.button("Odhlásiť", on_click=st.logout, key="account_logout")
         else:
             st.button("Prihlásiť sa", on_click=st.login, key="account_login")
-            st.caption("Google, Microsoft, Apple alebo GitHub. Zariadenie si zapamätáme na 30 dní.")
 
 
 account_sidebar()
