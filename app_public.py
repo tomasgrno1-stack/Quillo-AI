@@ -7898,7 +7898,6 @@ def open_home_on_start() -> None:
 
 
 open_home_on_start()
-billing_sidebar()
 
 
 # ---- Predplatne (Google prihlasenie + Stripe). Zapne sa az po doplneni Secrets. ----
@@ -8005,6 +8004,9 @@ def billing_gate() -> None:
     st.warning(f"Dnešný limit {FREE_DAILY_LIMIT} správ je vyčerpaný.")
     st.link_button("⭐ Získať predplatné", _upgrade_url(email))
     st.stop()
+
+
+billing_sidebar()
 
 
 def record_model_usage(model_name: str, latency_sec: float, mode: str = "chat") -> None:
