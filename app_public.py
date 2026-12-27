@@ -6266,6 +6266,26 @@ def detect_language_from_text(text: str, fallback_locale: str = "sk") -> str:
     return best_lang
 
 
+def detect_language_any(text: str, fallback: str, api_keys: List[str]) -> str:
+    """Rozpozna lubovolny jazyk cez model; pri chybe pouzije rychlu lokalnu detekciu."""
+    sample = re.sub(r"```[\s\S]*?```|https?://\S+", " ", text or "").strip()[:300]
+    if len(sample) < 8 or sample.startswith("/") or not (api_keys and HAS_GENAI):
+        return detect_language_from_text(text, fallback_locale=fallback)
+    try:
+        client = get_cached_genai_client(api_keys[0]) or genai.Client(api_key=api_keys[0])
+        resp = client.models.generate_content(
+            model=DEFAULT_MODEL,
+            contents="Reply with only the ISO 639-1 code of the language this message is written in. "
+                     "Slovak without diacritics is still sk. Message:\n" + sample,
+        )
+        code = (resp.text or "").strip().lower()
+        if re.fullmatch(r"[a-z]{2,3}", code):
+            return code
+    except Exception as exc:
+        log.warning("detekcia jazyka zlyhala: %s", type(exc).__name__)
+    return detect_language_from_text(text, fallback_locale=fallback)
+
+
 def ensure_dynamic_locale_pack(lang_code: str, api_keys: List[str]) -> None:
     """Ak používateľ napíše v jazyku mimo statických slovníkov, raz preloží UI a uloží do cache."""
     if lang_code in I18N or not api_keys or not HAS_GENAI or genai is None or types is None:
@@ -6445,35 +6465,17 @@ def _sanitize_workspace_id(raw_id: Any) -> str:
 
 
 def _get_authenticated_user_ws_id() -> Optional[str]:
-    """Ak prostredie poskytuje overený e-mail prihláseného účtu, vytvorí preň izolované ID priestoru."""
-    email_candidates: List[str] = []
+    """ID priestoru len zo st.login. Hlavickam sa neveri, daju sa podvrhnut."""
     try:
-        u_obj = getattr(st, "user", None)
-        if u_obj is not None:
-            is_logged = getattr(u_obj, "is_logged_in", True)
-            em = getattr(u_obj, "email", None)
-            if is_logged and isinstance(em, str) and em.strip():
-                email_candidates.append(em.strip())
+        if not st.user.is_logged_in:
+            return None
+        email = str(st.user.get("email") or "").strip().lower()
+        ident = email if email and st.user.get("email_verified", False) else str(st.user.get("sub") or "")
     except Exception:
-        pass
-    try:
-        ctx = getattr(st, "context", None)
-        hdrs = getattr(ctx, "headers", None) if ctx is not None else None
-        if hdrs:
-            for hk in ("x-goog-authenticated-user-email", "x-auth-request-email", "x-forwarded-email", "x-user-email"):
-                hv = hdrs.get(hk) or hdrs.get(hk.title())
-                if isinstance(hv, str) and hv.strip():
-                    email_candidates.append(hv.split(":")[-1].strip())
-    except Exception:
-        pass
-
-    ignored = {"test@example.com", "test@localhost", "user@example.com", "anonymous@example.com"}
-    for raw_em in email_candidates:
-        low_em = raw_em.strip().lower()
-        if "@" in low_em and "." in low_em.split("@", 1)[1] and low_em not in ignored:
-            digest = hashlib.sha256(low_em.encode("utf-8")).hexdigest()[:12]
-            return f"u_{digest}"
-    return None
+        return None
+    if not ident:
+        return None
+    return "u_" + hashlib.sha256(ident.encode("utf-8")).hexdigest()[:12]
 
 
 def _read_query_workspace_id() -> Optional[str]:
@@ -6573,8 +6575,12 @@ def get_active_workspace_id() -> str:
         existing = _sanitize_workspace_id(st.session_state["vesper_workspace_id"])
         if existing and existing != "default":
             return existing
+    auth_first = _get_authenticated_user_ws_id()
+    if auth_first:
+        st.session_state["vesper_workspace_id"] = auth_first
+        return auth_first
     url_ws = _read_query_workspace_id()
-    if url_ws:
+    if url_ws and not url_ws.startswith("u_"):
         st.session_state["vesper_workspace_id"] = url_ws
         return url_ws
     auth_ws = _get_authenticated_user_ws_id()
@@ -7902,113 +7908,23 @@ def open_home_on_start() -> None:
 open_home_on_start()
 
 
-# ---- Predplatne (Google prihlasenie + Stripe). Zapne sa az po doplneni Secrets. ----
-FREE_DAILY_LIMIT = 20
-
-
-def _secret(name: str) -> str:
+def account_sidebar() -> None:
+    """Prihlasenie cez Auth0 (Google, Microsoft, Apple, GitHub). Bez [auth] v Secrets sa nezobrazi."""
     try:
-        return str(st.secrets[name]).strip() if name in st.secrets else ""
-    except Exception:
-        return ""
-
-
-def _billing_on() -> bool:
-    return bool(_secret("STRIPE_SECRET_KEY") and _secret("STRIPE_PAYMENT_LINK"))
-
-
-def _login_email() -> str:
-    """Len overeny e-mail z st.login, nie z hlaviciek."""
-    try:
-        if st.user.is_logged_in and st.user.get("email_verified", False):
-            return str(st.user.email)
-    except Exception:
-        pass
-    return ""
-
-
-def _stripe_get(path: str, params: dict) -> dict:
-    req = urllib.request.Request(
-        f"https://api.stripe.com/v1/{path}?{urllib.parse.urlencode(params)}",
-        headers={"Authorization": "Bearer " + _secret("STRIPE_SECRET_KEY")},
-    )
-    with urllib.request.urlopen(req, timeout=10) as resp:
-        return json.load(resp)
-
-
-def _is_premium(email: str) -> bool:
-    cached = st.session_state.get("vesper_premium")
-    if cached and cached[0] == email and time.time() - cached[1] < 300:
-        return cached[2]
-    active = False
-    try:
-        for cust in _stripe_get("customers", {"email": email, "limit": 10})["data"]:
-            subs = _stripe_get("subscriptions", {"customer": cust["id"], "status": "all"})["data"]
-            active = active or any(x["status"] in ("active", "trialing") for x in subs)
-    except Exception as exc:
-        log.error("stripe zlyhal: %s", type(exc).__name__)
-        return False
-    st.session_state["vesper_premium"] = (email, time.time(), active)
-    return active
-
-
-def _count_free_message(email: str) -> bool:
-    """Zapocita spravu; False, ak je denny limit vycerpany."""
-    try:
-        key = f"{email}|{time.strftime('%Y-%m-%d')}"
-        conn = _connect_vesper_db()
-        try:
-            conn.execute("CREATE TABLE IF NOT EXISTS vesper_usage (user_day TEXT PRIMARY KEY, n INTEGER NOT NULL)")
-            row = conn.execute(
-                "INSERT INTO vesper_usage (user_day, n) VALUES (?, 1) "
-                "ON CONFLICT (user_day) DO UPDATE SET n = vesper_usage.n + 1 RETURNING n",
-                (key,),
-            ).fetchone()
-            conn.commit()
-        finally:
-            conn.close()
-        return row[0] <= FREE_DAILY_LIMIT
-    except Exception as exc:
-        log.error("pocitadlo zlyhalo: %s", type(exc).__name__)
-        return True
-
-
-def _upgrade_url(email: str) -> str:
-    link = _secret("STRIPE_PAYMENT_LINK")
-    return link + ("&" if "?" in link else "?") + urllib.parse.urlencode({"locked_prefilled_email": email})
-
-
-def billing_sidebar() -> None:
-    if not _billing_on():
-        return
-    email = _login_email()
-    with st.sidebar:
-        if not email:
-            st.button("Prihlásiť sa cez Google", on_click=st.login, key="billing_login")
+        if "auth" not in st.secrets:
             return
-        if _is_premium(email):
-            st.caption("⭐ Predplatné je aktívne")
+    except Exception:
+        return
+    with st.sidebar:
+        if getattr(st.user, "is_logged_in", False):
+            st.caption(f"👤 {st.user.get('email') or st.user.get('name') or 'Prihlásený'}")
+            st.button("Odhlásiť", on_click=st.logout, key="account_logout")
         else:
-            st.link_button("⭐ Získať predplatné", _upgrade_url(email))
-        st.button("Odhlásiť", on_click=st.logout, key="billing_logout")
+            st.button("Prihlásiť sa", on_click=st.login, key="account_login")
+            st.caption("Google, Microsoft, Apple alebo GitHub. Zariadenie si zapamätáme na 30 dní.")
 
 
-def billing_gate() -> None:
-    """Zastavi odoslanie spravy, ak pouzivatel nema narok."""
-    if not _billing_on():
-        return
-    email = _login_email()
-    if not email:
-        st.warning("Na písanie sa prihlás cez Google v bočnom paneli.")
-        st.stop()
-    if _is_premium(email) or _count_free_message(email):
-        return
-    st.warning(f"Dnešný limit {FREE_DAILY_LIMIT} správ je vyčerpaný.")
-    st.link_button("⭐ Získať predplatné", _upgrade_url(email))
-    st.stop()
-
-
-billing_sidebar()
+account_sidebar()
 
 
 def record_model_usage(model_name: str, latency_sec: float, mode: str = "chat") -> None:
@@ -11848,7 +11764,8 @@ def _today_note() -> str:
     except Exception:
         now = datetime.now()
     return (f"Dnešný dátum je {now.day}. {now.month}. {now.year}, čas {now:%H:%M} (Slovensko). "
-            "Pri výpočtoch s dátumami vychádzaj z tohto údaju.")
+            "Pri výpočtoch s dátumami vychádzaj z tohto údaju. "
+            "Always reply in the language of the user's latest message, unless they ask for another one.")
 
 
 def robust_stream_gemini(
@@ -22875,7 +22792,6 @@ def main() -> None:
     )
 
     if raw_prompt:
-        billing_gate()
         available_keys = get_all_gemini_api_keys()
         if not available_keys:
             if resend_media:
@@ -22884,7 +22800,7 @@ def main() -> None:
                 render_missing_key_banner(locale, raw_prompt)
             st.stop()
 
-        detected_locale = forced_locale or detect_language_from_text(raw_prompt, fallback_locale=locale)
+        detected_locale = forced_locale or detect_language_any(raw_prompt, locale, available_keys)
         if detected_locale != locale:
             locale = detected_locale
             prefs["locale"] = detected_locale
