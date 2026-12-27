@@ -12624,6 +12624,15 @@ class _ReadableHTMLParser(HTMLParser):
                 self.text_parts.append(txt + " ")
 
 
+def render_mermaid_html(code: str, theme: str = "dark") -> str:
+    """HTML s Mermaid diagramom (napr. Gantt v planovaci)."""
+    return (
+        '<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>'
+        f'<pre class="mermaid">{html_lib.escape(code)}</pre>'
+        f'<script>mermaid.initialize({{startOnLoad:true,theme:"{theme}",securityLevel:"strict"}});</script>'
+    )
+
+
 def fetch_url_readable_text(url: str, max_chars: int = 9000) -> Dict[str, str]:
     """Stiahne a vyčistí text z webovej stránky (alebo metadáta YouTube videa)."""
     if not _is_safe_public_url(url):
@@ -14167,7 +14176,7 @@ def _render_pl_tab_watch(t: Dict[str, str], locale: str) -> None:
                 with wc2:
                     if st.button(t["watch_check_btn"], key=f"watch_chk_{wid}_{wi}", use_container_width=True):
                         with st.spinner(t["watch_spinner"]):
-                            _, fresh_txt = fetch_url_text(w_item.get("url", ""), max_chars=16000)
+                            fresh_txt = fetch_url_readable_text(w_item.get("url", ""), max_chars=16000).get("text", "")
                         if fresh_txt:
                             old_snap = w_item.get("last_snapshot", "")
                             w_item["last_checked"] = time.time()
