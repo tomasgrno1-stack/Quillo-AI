@@ -22590,27 +22590,6 @@ def main() -> None:
                         )
 
             # Lišta rýchlych nástrojov tesne nad písacím poľom: A/B duel + Obrázok + Anonymizér + Optimizer + Pomodoro + Diktovanie + Live
-            c_chat_pom, c_chat_live, _ = st.columns([1, 1, 5])
-            with c_chat_pom:
-                if hasattr(st, "popover"):
-                    with st.popover(t["pom_toggle"], use_container_width=True):
-                        st.caption(t["pom_title"])
-                        components.html(
-                            _build_pomodoro_widget_html(
-                                thread_todos,
-                                str(current_thread.get("title") or "Focus Sprint"),
-                            ),
-                            height=195,
-                        )
-            with c_chat_live:
-                if st.button(
-                    f"🎙 {t['live_btn_label']}",
-                    key="chat_live_btn",
-                    use_container_width=True,
-                    help=t["live_btn_help"],
-                ):
-                    st.session_state.vesper_active_view = "live"
-                    st.rerun()
 
     # 2. Vykreslenie pravého panela Štúdia Artefaktov
     if split_active and studio_col is not None:
