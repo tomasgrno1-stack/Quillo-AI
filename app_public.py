@@ -7923,6 +7923,15 @@ def account_sidebar() -> None:
             st.button("Prihlásiť sa", on_click=st.login, key="account_login")
 
 
+st.markdown(
+    """<style>
+[data-stale="true"]{opacity:1!important;transition:none!important}
+@keyframes vesper-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+[data-testid="stMain"] [data-testid="stElementContainer"]{animation:vesper-in .22s ease-out}
+@media (prefers-reduced-motion:reduce){[data-testid="stMain"] [data-testid="stElementContainer"]{animation:none}}
+</style>""",
+    unsafe_allow_html=True,
+)
 account_sidebar()
 
 
