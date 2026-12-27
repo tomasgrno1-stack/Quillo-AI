@@ -11739,7 +11739,7 @@ PDF_HINT = ("Ak odpovedáš z priloženého PDF, pri každom tvrdení uveď čí
             "Ak informácia v dokumente nie je, povedz to a stranu si nevymýšľaj.")
 
 _MESSAGES = (
-    ("429", "Limit požiadaviek je vyčerpaný. Skús to o chvíľu."),
+    ("429", "Dosiahol si limit správ. Skús to znova o chvíľu."),
     ("503", "Model je práve preťažený. Skús to o chvíľu."),
     ("TIMEOUT", "Odpoveď trvala príliš dlho. Skús to znova."),
     ("403", "API kľúč je neplatný alebo nemá oprávnenie."),
@@ -23010,9 +23010,8 @@ def main() -> None:
                         st.rerun()
                     else:
                         wait_slot.empty()
-                        st.error("Obrázok sa nepodarilo vytvoriť. Generovanie obrázkov v Gemini API vyžaduje zapnuté platby (billing).")
-                        with st.expander("Technické detaily"):
-                            st.text(str(img_res.get("error", "")))
+                        log.warning("obrazok sa nepodaril")
+                        st.info("Obrázok sa teraz nedá vytvoriť. Skús to neskôr.", icon="⏳")
                         if messages and messages[-1]["role"] == "user":
                             messages.pop()
                             if not is_incognito:
@@ -23216,12 +23215,8 @@ def main() -> None:
                         placeholder.empty()
                         stop_slot.empty()
                         st.session_state.pop("vesper_partial", None)
-                        st.error(friendly_error(info_msg))
-                        with st.expander("Technické detaily"):
-                            st.markdown(info_msg)
-                        if messages and messages[-1]["role"] == "user":
-                            messages.pop()
-                            if not is_incognito:
+                        st.info(friendly_error(info_msg), icon="⏳")
+                        if not is_incognito:
                                 save_workspace_to_db()
                         st.stop()
 
