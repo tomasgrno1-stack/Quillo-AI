@@ -11764,7 +11764,7 @@ def _today_note() -> str:
     except Exception:
         now = datetime.now()
     return (f"Dnešný dátum je {now.day}. {now.month}. {now.year}, čas {now:%H:%M} (Slovensko). "
-            "Pri výpočtoch s dátumami vychádzaj z tohto údaju. "
+            "Pri výpočtoch s dátumami vychádzaj z tohto údaju. Dátum a čas spomeň len na otázku alebo keď je to potrebné. "
             "Always reply in the language of the user's latest message, unless they ask for another one.")
 
 
@@ -22318,7 +22318,18 @@ def main() -> None:
 
                             # Rýchle následné akcie pod dokončenou odpoveďou (2 čisté riadky)
                             if msg_content.strip():
-                                a1, a2, a3, a4 = st.columns([0.95, 1.0, 1.35, 1.0])
+                                body = answer_txt or msg_content
+                                cut_off = "⚠️" in body and "pokračuj" in body
+                                row = st.columns(4)
+                                a1, b2 = row[0], row[1]
+                                more = st.expander("⋯ Ďalšie")
+                                mc = more.columns(3)
+                                free = list(row[2:])
+                                # v hlavnom riadku su len akcie, ktore sa k tejto odpovedi hodia (najviac dve)
+                                a3 = free.pop(0) if "```" in body and free else mc[0]
+                                a4 = free.pop(0) if len(re.findall(r"(?m)^\s*(?:[-*]|\d+\.)\s", body)) >= 3 and free else mc[1]
+                                a2 = free.pop(0) if len(body) > 700 and free else mc[2]
+                                b1, b3, b4, b5 = mc[0], mc[1], mc[2], mc[0]
                                 with a1:
                                     if st.button(t["copy_btn"], use_container_width=True, key=f"cp_{m_idx}"):
                                         k_show = f"show_raw_{m_idx}"
@@ -22346,7 +22357,6 @@ def main() -> None:
                                             save_workspace_to_db()
                                         st.rerun()
 
-                                b1, b2, b3, b4, b5 = st.columns([0.95, 1.15, 1.0, 1.05, 0.95])
                                 with b1:
                                     if hasattr(st, "popover"):
                                         with st.popover(t["edit_btn"], use_container_width=True):
@@ -22410,7 +22420,7 @@ def main() -> None:
                                         if messages[rev_i].get("role") == "user":
                                             prev_u_idx = rev_i
                                             break
-                                    if m_idx == len(messages) - 1 and st.button("▶ Pokračovať", key=f"cont_{active_id}_{m_idx}"):
+                                    if cut_off and m_idx == len(messages) - 1 and st.button("▶ Pokračovať", key=f"cont_{active_id}_{m_idx}"):
                                         st.session_state["auto_prompt"] = "Pokračuj presne tam, kde si skončil."
                                         st.rerun()
                                     if prev_u_idx is not None and st.button(
