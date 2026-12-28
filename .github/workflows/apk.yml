@@ -1,0 +1,95 @@
+name: Quillo APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Vytvor projekt
+        run: |
+          mkdir -p apk/app/src/main/java/sk/quillo/app apk/app/src/main/res/drawable-nodpi
+          cp quillo-auth0.png apk/app/src/main/res/drawable-nodpi/icon.png
+
+          cat > apk/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "Quillo"
+          include ":app"
+          EOF
+
+          cat > apk/app/build.gradle <<'EOF'
+          plugins { id "com.android.application" version "8.7.3" }
+          android {
+              namespace "sk.quillo.app"
+              compileSdk 35
+              defaultConfig {
+                  applicationId "sk.quillo.app"
+                  minSdk 24
+                  targetSdk 35
+                  versionCode 1
+                  versionName "1.0"
+              }
+          }
+          EOF
+
+          cat > apk/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:label="Quillo" android:icon="@drawable/icon">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:theme="@android:style/Theme.NoDisplay">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > apk/app/src/main/java/sk/quillo/app/MainActivity.java <<'EOF'
+          package sk.quillo.app;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://vesper-ai.streamlit.app"));
+                  // otvori sa ako okno v prehliadaci (Custom Tab), takze funguje aj prihlasenie cez Google
+                  Bundle extras = new Bundle();
+                  extras.putBinder("android.support.customtabs.extra.SESSION", null);
+                  intent.putExtras(extras);
+                  intent.putExtra("android.support.customtabs.extra.TOOLBAR_COLOR", 0xFF0B0D11);
+                  startActivity(intent);
+                  finish();
+              }
+          }
+          EOF
+
+      - name: Zostav APK
+        run: |
+          gradle -p apk :app:assembleDebug --no-daemon
+          cp apk/app/build/outputs/apk/debug/app-debug.apk Quillo.apk
+
+      - name: Zverejni na stiahnutie
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "apk-${{ github.run_number }}" Quillo.apk --title "Quillo APK" --notes "Aplikacia pre Android"
