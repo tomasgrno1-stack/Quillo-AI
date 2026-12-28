@@ -72,7 +72,7 @@ jobs:
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
-                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://vesper-ai.streamlit.app"));
+                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://quillo-ai.streamlit.app"));
                   // otvori sa ako okno v prehliadaci (Custom Tab), takze funguje aj prihlasenie cez Google
                   Bundle extras = new Bundle();
                   extras.putBinder("android.support.customtabs.extra.SESSION", null);
