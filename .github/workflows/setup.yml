@@ -1,4 +1,4 @@
-name: Vesper Setup
+name: Quillo Setup
 
 on:
   workflow_dispatch:
@@ -10,20 +10,20 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Spustac Vesper.exe
+      - name: Spustac Quillo.exe
         shell: pwsh
         run: |
           @'
           using System.Diagnostics;
-          class Vesper {
+          class Quillo {
             static void Main() {
-              string url = "https://vesper-ai.streamlit.app";
+              string url = "https://quillo-ai.streamlit.app";
               try { Process.Start("msedge.exe", "--app=" + url); }
               catch { Process.Start(url); }
             }
           }
-          '@ | Set-Content Vesper.cs
-          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:Vesper.exe Vesper.cs
+          '@ | Set-Content Quillo.cs
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /out:Quillo.exe Quillo.cs
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Instalator
@@ -32,34 +32,34 @@ jobs:
           choco install innosetup -y --no-progress
           @'
           [Setup]
-          AppId=VesperAI-Launcher
-          AppName=Vesper
+          AppId=QuilloAI-Launcher
+          AppName=Quillo
           AppVersion=1.0
-          DefaultDirName={autopf}\Vesper
-          DefaultGroupName=Vesper
+          DefaultDirName={autopf}\Quillo
+          DefaultGroupName=Quillo
           PrivilegesRequired=lowest
           OutputDir=.
-          OutputBaseFilename=VesperSetup
+          OutputBaseFilename=QuilloSetup
           WizardStyle=modern
 
           [Tasks]
           Name: "desktopicon"; Description: "Vytvorit ikonu na ploche"
 
           [Files]
-          Source: "Vesper.exe"; DestDir: "{app}"
+          Source: "Quillo.exe"; DestDir: "{app}"
 
           [Icons]
-          Name: "{group}\Vesper"; Filename: "{app}\Vesper.exe"
-          Name: "{autodesktop}\Vesper"; Filename: "{app}\Vesper.exe"; Tasks: desktopicon
+          Name: "{group}\Quillo"; Filename: "{app}\Quillo.exe"
+          Name: "{autodesktop}\Quillo"; Filename: "{app}\Quillo.exe"; Tasks: desktopicon
 
           [Run]
-          Filename: "{app}\Vesper.exe"; Description: "Spustit Vesper"; Flags: postinstall nowait skipifsilent
-          '@ | Set-Content vesper.iss
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" vesper.iss
+          Filename: "{app}\Quillo.exe"; Description: "Spustit Quillo"; Flags: postinstall nowait skipifsilent
+          '@ | Set-Content quillo.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" quillo.iss
           if ($LASTEXITCODE -ne 0) { exit 1 }
 
       - name: Zverejnit na stiahnutie
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "setup-${{ github.run_number }}" VesperSetup.exe --repo "${{ github.repository }}" --title "Vesper Setup" --notes "Instalator pre Windows"
+        run: gh release create "setup-${{ github.run_number }}" QuilloSetup.exe --repo "${{ github.repository }}" --title "Quillo Setup" --notes "Instalator pre Windows"
