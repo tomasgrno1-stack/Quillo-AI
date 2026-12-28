@@ -1,6 +1,6 @@
 """
 ================================================================================
-VESPER — Inteligentný Pracovný Priestor a Štúdio Artefaktov (Streamlit Edícia)
+QUILLO — Inteligentný Pracovný Priestor a Štúdio Artefaktov (Streamlit Edícia)
 ================================================================================
 Jednosúborová produkčná architektúra pripravená na okamžité nahratie na GitHub
 a spustenie cez Streamlit Community Cloud (`streamlit run app.py`).
@@ -107,7 +107,7 @@ except ImportError:
 # 1. KONFIGURÁCIA STREAMLIT STRÁNKY (MUSÍ BYŤ PRVÝM VOLANÍM STREAMLIT API)
 # ==============================================================================
 st.set_page_config(
-    page_title="Vesper — Inteligentný Pracovný Priestor",
+    page_title="Quillo — Inteligentný Pracovný Priestor",
     page_icon="◆",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -117,7 +117,7 @@ st.set_page_config(
 # ==============================================================================
 # 2. KONŠTANTY, PODPOROVANÉ MODELY A GLOBÁLNE NASTAVENIA
 # ==============================================================================
-APP_NAME = "Vesper"
+APP_NAME = "Quillo"
 APP_SUBTITLE_SK = "Inteligentný Pracovný Priestor & Štúdio Artefaktov"
 APP_SUBTITLE_EN = "Intelligent Workspace & Artifact Studio"
 
@@ -204,7 +204,7 @@ PERSONAS: Dict[str, Dict[str, Any]] = {
         "summary_sk": "Vyvážené uvažovanie, plánovanie projektov a každodenné riešenia.",
         "summary_en": "Balanced reasoning, planning, and everyday problem solving.",
         "prompt": (
-            "Voláš sa Vesper. Si precízny, inteligentný a vecný pracovný partner. "
+            "Voláš sa Quillo. Si precízny, inteligentný a vecný pracovný partner. "
             "Komunikuj vždy v jazyku používateľa (predvolene v čistej modernej slovenčine, ak píše po slovensky). "
             "Formátuj odpovede prehľadne pomocou Markdown nadpisov, štruktúrovaných zoznamov a tabuliek. "
             "Ak píšeš kód alebo vizuálny komponent, vždy uveď presný identifikátor jazyka (napr. ```html, ```svg, ```python, ```tsx, ```sql)."
@@ -218,7 +218,7 @@ PERSONAS: Dict[str, Dict[str, Any]] = {
         "summary_sk": "Produkčný kód, Python, TypeScript, SQL a živé HTML/SVG rozhrania.",
         "summary_en": "Production code, Python, TypeScript, SQL, and live HTML/SVG UIs.",
         "prompt": (
-            "Voláš sa Vesper a pôsobíš v úlohe hlavného softvérového architekta. "
+            "Voláš sa Quillo a pôsobíš v úlohe hlavného softvérového architekta. "
             "Dodávaj čistý, modulárny, typovo bezpečný a okamžite spustiteľný kód bez zbytočných chýb. "
             "Pri tvorbe webových rozhraní alebo grafiky vytváraj samostatný kompletný HTML/CSS/JS blok (```html) "
             "alebo vektorovú grafiku (```svg), aby sa dal hneď spustiť v Štúdiu Artefaktov. "
@@ -233,7 +233,7 @@ PERSONAS: Dict[str, Dict[str, Any]] = {
         "summary_sk": "Porovnávacie matice, štruktúrované dáta, CSV/JSON a metriky.",
         "summary_en": "Comparison matrices, structured CSV/JSON datasets, and metrics.",
         "prompt": (
-            "Voláš sa Vesper a pôsobíš v úlohe dátového a strategického analytika. "
+            "Voláš sa Quillo a pôsobíš v úlohe dátového a strategického analytika. "
             "Rozdeľ zložité otázky na merateľné kritériá, porovnávacie tabuľky s jasnými jednotkami a konkrétne odporúčania. "
             "Keď je to vhodné, poskytni aj ukážku štruktúrovaných dát v bloku ```csv alebo ```json pre okamžitú tabuľkovú analýzu."
         ),
@@ -246,7 +246,7 @@ PERSONAS: Dict[str, Dict[str, Any]] = {
         "summary_sk": "Transparentné krokové uvažovanie nad náročnými logickými úlohami.",
         "summary_en": "Transparent step-by-step reasoning for complex analytical problems.",
         "prompt": (
-            "Voláš sa Vesper v režime hĺbkového analytického uvažovania. "
+            "Voláš sa Quillo v režime hĺbkového analytického uvažovania. "
             "Pri každej komplexnej úlohe najprv systematicky over všetky predpoklady a okrajové prípady. "
             "Svoj myšlienkový postup vlož do značiek <thought> a </thought> na začiatku odpovede a následne uveď čistý, jasný záver."
         ),
@@ -259,7 +259,7 @@ PERSONAS: Dict[str, Dict[str, Any]] = {
         "summary_sk": "Čistá štylistika, dokumentácia, články a produktové texty.",
         "summary_en": "Lucid prose, documentation, essays, and product messaging.",
         "prompt": (
-            "Voláš sa Vesper a pôsobíš ako senior redaktor a produktový stratég. "
+            "Voláš sa Quillo a pôsobíš ako senior redaktor a produktový stratég. "
             "Píš jasne, pútavo a bez prázdnych fráz či korporátnych klišé. "
             "Dbaj na rytmus viet, logickú štruktúru a presnú argumentáciu."
         ),
@@ -272,7 +272,7 @@ PERSONAS: Dict[str, Dict[str, Any]] = {
         "summary_sk": "Zrozumiteľné vysvetlenia s analógiami, príkladmi a overovacími otázkami.",
         "summary_en": "Clear step-by-step explanations with examples and practice quizzes.",
         "prompt": (
-            "Voláš sa Vesper a pôsobíš ako trpezlivý technický mentor. "
+            "Voláš sa Quillo a pôsobíš ako trpezlivý technický mentor. "
             "Vysvetľuj zložité pojmy najprv intuitívne, potom ukáž konkrétny praktický príklad a na záver navrhni krátke cvičenie na overenie pochopenia."
         ),
     },
@@ -714,8 +714,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Štúdio artefaktov",
         "hide_studio": "Skryť štúdio",
         "attach_label": "Priložiť obrázok, PDF alebo kód",
-        "chat_placeholder": "Napíšte Vesperovi úlohu, otázku alebo /ui, /svg, /kod, /tabulka...",
-        "hero_placeholder": "Spýtaj sa Vespera",
+        "chat_placeholder": "Napíšte Quillovi úlohu, otázku alebo /ui, /svg, /kod, /tabulka...",
+        "hero_placeholder": "Spýtaj sa Quilla",
         "welcome_title": "Čo je dnes na programe?",
         "copy_btn": "Kopírovať",
         "sum_btn": "Zhrnúť",
@@ -724,14 +724,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Otvoriť v štúdiu",
         "export_md": "Export .md",
         "sources_title": "Overené webové zdroje",
-        "thinking_label": "Postup uvažovania Vespera",
+        "thinking_label": "Postup uvažovania Quilla",
         "studio_title": "Štúdio Artefaktov",
         "studio_preview": "Živý náhľad",
         "studio_editor": "Zdrojový editor",
         "studio_data": "Tabuľkový náhľad",
         "download_code": "Stiahnuť súbor",
         "no_key_title": "Aktivácia Gemini API kľúča",
-        "no_key_desc": "Vesper automaticky kontroluje Streamlit Secrets a premenné prostredia, no zatiaľ nenašiel platný kľúč.",
+        "no_key_desc": "Quillo automaticky kontroluje Streamlit Secrets a premenné prostredia, no zatiaľ nenašiel platný kľúč.",
         "memory_title": "Trvalá projektová pamäť (Knowledge Vault)",
         "memory_desc": "Všetky zapnuté pravidlá a fakty sa automaticky pripájajú do systémového kontextu každého rozhovoru.",
         "backup_title": "Záloha a obnova pracovného priestoru",
@@ -740,14 +740,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefakty",
         "stats_memory": "Aktívne pravidlá",
         "live_btn_label": "Live",
-        "live_btn_help": "Spustiť Vesper Live hlasový režim",
+        "live_btn_help": "Spustiť Quillo Live hlasový režim",
         "send_help": "Odoslať",
         "pin_help": "Pripnúť / Odopnúť",
         "delete_help": "Odstrániť",
         "expander_tools": "Premenovať / Priestor / API",
         "thread_title_label": "Názov rozhovoru",
         "workspace_id_label": "ID priestoru (automatické ukladanie)",
-        "workspace_id_help": "Pod týmto názvom Vesper ukladá vaše rozhovory na serveri.",
+        "workspace_id_help": "Pod týmto názvom Quillo ukladá vaše rozhovory na serveri.",
         "switch_workspace_btn": "Prepnúť priestor",
         "active_keys_label": "Aktívne kľúče",
         "no_key_word": "žiadny",
@@ -791,19 +791,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Stĺpce",
         "studio_json_err": "JSON obsahuje syntaktickú chybu — skontrolujte ho v editore.",
         "revert_btn": "Obnoviť",
-        "live_title": "Vesper Live",
+        "live_title": "Quillo Live",
         "live_subtitle": "Hlasová konverzácia v reálnom čase cez Gemini Live API.",
         "live_back_btn": "← Späť do chatu",
-        "live_voice_lbl": "Hlas Vespera",
+        "live_voice_lbl": "Hlas Quilla",
         "live_autoplay_lbl": "Automatické prehratie",
         "live_sync_lbl": "Ukladať do chatu",
         "live_mic_lbl": "Kliknite na mikrofón, povedzte otázku a zastavte nahrávanie:",
         "live_transcript_title": "Živý prepis a hlasové odpovede",
         "live_clear_btn": "Vyčistiť",
-        "live_empty_info": "Stlačte mikrofón vľavo alebo napíšte vetu nižšie — Vesper odpovie hlasom aj textom.",
-        "live_input_ph": "Alebo napíšte správu a Vesper vám odpovie hlasom...",
-        "live_spinner": "Vesper počúva a odpovedá...",
-        "live_orb_speaking": "Vesper hovorí...",
+        "live_empty_info": "Stlačte mikrofón vľavo alebo napíšte vetu nižšie — Quillo odpovie hlasom aj textom.",
+        "live_input_ph": "Alebo napíšte správu a Quillo vám odpovie hlasom...",
+        "live_spinner": "Quillo počúva a odpovedá...",
+        "live_orb_speaking": "Quillo hovorí...",
         "live_orb_listening": "Spracúvam hlas...",
         "live_orb_ready": "Pripravený na rozhovor",
         "quick_key_lbl": "Zadajte svoj Gemini API kľúč pre túto reláciu:",
@@ -820,7 +820,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Redaktor & Stratég",
         "persona_tutor": "Osobný mentor",
         "img_mode_toggle": "Generovať / upraviť obrázok",
-        "img_gen_spinner": "Vesper vytvára obrázok...",
+        "img_gen_spinner": "Quillo vytvára obrázok...",
         "img_done_caption": "Vygenerovaný obrázok",
         "img_dl_btn": "Stiahnuť PNG",
         "img_err_prefix": "Nepodarilo sa vygenerovať obrázok:",
@@ -914,7 +914,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Posledné dopyty",
         "zip_summary_lbl": "ZIP archív ({n} súborov)",
         "pl_tab_translate": "🌐 Prekladač",
-        "trans_desc": "Nahrajte dokument (.docx, .pdf, .md, .txt) alebo vložte text — Vesper ho preloží so zachovaním nadpisov a tabuliek.",
+        "trans_desc": "Nahrajte dokument (.docx, .pdf, .md, .txt) alebo vložte text — Quillo ho preloží so zachovaním nadpisov a tabuliek.",
         "trans_upload_lbl": "Dokument na preklad (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Alebo vložte text na preklad",
         "trans_target_lbl": "Cieľový jazyk",
@@ -936,7 +936,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Pridať vlastnú úlohu...",
         "todo_clear_done": "Vymazať hotové",
         "pl_tab_audit": "📑 Audit zmlúv",
-        "audit_doc_desc": "Nahrajte zmluvu, faktúru alebo obchodné podmienky — Vesper vytiahne sumy, termíny a červené vlajky do tabuľky s exportom do Excelu.",
+        "audit_doc_desc": "Nahrajte zmluvu, faktúru alebo obchodné podmienky — Quillo vytiahne sumy, termíny a červené vlajky do tabuľky s exportom do Excelu.",
         "audit_doc_up_lbl": "Zmluva alebo faktúra (.pdf, .docx, .txt, obrázok)",
         "audit_doc_ta_lbl": "Alebo vložte text dokumentu",
         "audit_doc_run_btn": "📑 Spustiť audit rizík a termínov",
@@ -954,7 +954,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Dokumenty, Dáta & Web",
         "pl_cat_strategy": "🧠 Stratégia, Plány & Učenie",
         "pl_tab_slides": "🎞️ Prezentácie",
-        "slides_desc": "Zadajte tému alebo text — Vesper vytvorí kompletnú prezentáciu s náhľadom, poznámkami a exportom do PowerPointu (.pptx).",
+        "slides_desc": "Zadajte tému alebo text — Quillo vytvorí kompletnú prezentáciu s náhľadom, poznámkami a exportom do PowerPointu (.pptx).",
         "slides_topic_lbl": "Téma, cieľ alebo text podkladu",
         "slides_count_lbl": "Počet slidov",
         "slides_run_btn": "🎞️ Vytvoriť prezentáciu",
@@ -962,7 +962,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "slides_dl_pptx": "Stiahnuť (.pptx)",
         "slides_notes_lbl": "Poznámky rečníka",
         "pl_tab_meeting": "🎙️ Stretnutia",
-        "meet_desc": "Nahrajte audio (.mp3, .wav, .m4a) alebo nahrajte hlas — Vesper vytvorí zápisnicu, rozhodnutia, úlohy a follow-up e-mail.",
+        "meet_desc": "Nahrajte audio (.mp3, .wav, .m4a) alebo nahrajte hlas — Quillo vytvorí zápisnicu, rozhodnutia, úlohy a follow-up e-mail.",
         "meet_up_lbl": "Audio záznam stretnutia / prednášky",
         "meet_mic_lbl": "Alebo nahrajte priamo cez mikrofón",
         "meet_run_btn": "🎙️ Analyzovať stretnutie",
@@ -986,7 +986,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "rt_spinner": "Experti diskutujú a hľadajú riešenie...",
         "rt_send_chat_btn": "💬 Preniesť závery do nového rozhovoru",
         "pl_tab_planner": "📅 Plánovač (.ics)",
-        "plan_desc": "Zadajte cieľ a dátum štartu — Vesper zostaví harmonogram s míľnikmi, Gantt diagramom a súborom .ics pre kalendár.",
+        "plan_desc": "Zadajte cieľ a dátum štartu — Quillo zostaví harmonogram s míľnikmi, Gantt diagramom a súborom .ics pre kalendár.",
         "plan_goal_lbl": "Cieľ projektu a obmedzenia",
         "plan_start_lbl": "Dátum štartu",
         "plan_weeks_lbl": "Trvanie (týždne)",
@@ -994,7 +994,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "plan_spinner": "Plánujem fázy, míľniky a termíny...",
         "plan_dl_ics": "Stiahnuť do kalendára (.ics)",
         "pl_tab_study": "🧠 Štúdium",
-        "study_desc": "Vložte poznámky alebo nahrajte dokument — Vesper vytvorí interaktívne kartičky s adaptívnym precvičovaním.",
+        "study_desc": "Vložte poznámky alebo nahrajte dokument — Quillo vytvorí interaktívne kartičky s adaptívnym precvičovaním.",
         "study_up_lbl": "Študijný materiál (.pdf, .docx, .md, .txt)",
         "study_ta_lbl": "Alebo vložte poznámky / učivo",
         "study_run_btn": "🧠 Vygenerovať kartičky",
@@ -1030,7 +1030,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "watch_init_snap": "Prvá snímka uložená. Pri ďalšej kontrole uvidíte presné rozdiely.",
         "watch_no_diff": "Žiadna zmena od poslednej kontroly.",
         "brand_title": "🎨 Firemný Brand Kit",
-        "brand_desc": "Nastavte farby, tón a štýl značky — Vesper ich použije pri tvorbe webov, SVG a prezentácií.",
+        "brand_desc": "Nastavte farby, tón a štýl značky — Quillo ich použije pri tvorbe webov, SVG a prezentácií.",
         "brand_enable_lbl": "Používať Brand Kit v odpovediach a Štúdiu",
         "brand_name_lbl": "Názov značky",
         "brand_primary_lbl": "Primárna farba",
@@ -1129,7 +1129,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Vygenerovať video",
         "vidgen_dl": "⬇️ Stiahnuť video (.mp4)",
         "tut_open_btn": "🎓 Spustiť tutoriál (20 kariet)",
-        "tut_badge": "Sprievodca Vesperom",
+        "tut_badge": "Sprievodca Quillom",
         "tut_prev": "← Späť",
         "tut_next": "Ďalej →",
         "tut_finish": "✅ Dokončiť a začať",
@@ -1156,7 +1156,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Focus",
         "pl_tab_timecapsule": "⏳ Časová kapsula",
         "pl_tab_teleprompter": "🎬 Teleprompter",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Tréning & Strava",
         "pl_tab_negotiation": "🎭 Vyjednávanie",
         "pl_tab_floorplan": "🏠 SVG Pôdorys",
@@ -1172,12 +1172,12 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_tab_audiobook": "🎧 Audiokniha PDF",
         "pl_tab_gifts": "🎂 Darčeky & Výročia",
         "wf_win_title": "📁 Zrkadlenie do Windows priečinka (Chrome / Edge)",
-        "wf_win_desc": "Uloží všetky vlákna ako čitateľné .md súbory + plnú .json zálohu priamo do vybraného priečinka vo Windows (napr. Dokumenty\\Vesper).",
+        "wf_win_desc": "Uloží všetky vlákna ako čitateľné .md súbory + plnú .json zálohu priamo do vybraného priečinka vo Windows (napr. Dokumenty\\Quillo).",
         "diff_dl_html": "⬇️ Stiahnuť farebný Diff (.html)",
         "privacy_btn": "🛡️ Zásady súkromia",
         "privacy_title": "🛡️ Zásady ochrany osobných údajov",
-        "privacy_desc": "Transparentný prehľad o tom, ako Vesper spracúva správy, súbory, hlas a lokálne úložisko.",
-        "privacy_back_btn": "← Späť do Vespera",
+        "privacy_desc": "Transparentný prehľad o tom, ako Quillo spracúva správy, súbory, hlas a lokálne úložisko.",
+        "privacy_back_btn": "← Späť do Quilla",
         "offline_title": "Chýba internetové pripojenie",
         "offline_desc": "AI odpovede sú dočasne pozastavené. Tvoje lokálne uložené dáta v prehliadači zostávajú v bezpečí.",
         "offline_retry": "🔄 Skúsiť znova",
@@ -1204,8 +1204,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Artifact Studio",
         "hide_studio": "Hide Studio",
         "attach_label": "Attach image, PDF, or code",
-        "chat_placeholder": "Ask Vesper anything, or type /ui, /svg, /kod, /tabulka...",
-        "hero_placeholder": "Ask Vesper anything",
+        "chat_placeholder": "Ask Quillo anything, or type /ui, /svg, /kod, /tabulka...",
+        "hero_placeholder": "Ask Quillo anything",
         "welcome_title": "What's on the agenda today?",
         "copy_btn": "Copy",
         "sum_btn": "Summarize",
@@ -1214,14 +1214,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Open in Studio",
         "export_md": "Export .md",
         "sources_title": "Verified web sources",
-        "thinking_label": "Vesper Reasoning Process",
+        "thinking_label": "Quillo Reasoning Process",
         "studio_title": "Artifact Studio",
         "studio_preview": "Live Preview",
         "studio_editor": "Source Editor",
         "studio_data": "Data Table",
         "download_code": "Download File",
         "no_key_title": "Connect Gemini API Key",
-        "no_key_desc": "Vesper checks Streamlit Secrets and environment variables, but no active key was found yet.",
+        "no_key_desc": "Quillo checks Streamlit Secrets and environment variables, but no active key was found yet.",
         "memory_title": "Persistent Project Memory (Knowledge Vault)",
         "memory_desc": "Enabled rules and facts are automatically injected into the context of every conversation.",
         "backup_title": "Workspace Backup & Restore",
@@ -1230,14 +1230,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artifacts",
         "stats_memory": "Active rules",
         "live_btn_label": "Live",
-        "live_btn_help": "Launch Vesper Live voice mode",
+        "live_btn_help": "Launch Quillo Live voice mode",
         "send_help": "Send",
         "pin_help": "Pin / Unpin",
         "delete_help": "Delete",
         "expander_tools": "Rename / Profile / API",
         "thread_title_label": "Thread title",
         "workspace_id_label": "Workspace ID (auto-saved)",
-        "workspace_id_help": "Vesper automatically saves your threads under this ID.",
+        "workspace_id_help": "Quillo automatically saves your threads under this ID.",
         "switch_workspace_btn": "Switch workspace",
         "active_keys_label": "Active keys",
         "no_key_word": "none",
@@ -1281,19 +1281,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Columns",
         "studio_json_err": "JSON syntax error — check it in the editor.",
         "revert_btn": "Revert",
-        "live_title": "Vesper Live Voice",
+        "live_title": "Quillo Live Voice",
         "live_subtitle": "Real-time voice conversation powered by Gemini Live API.",
         "live_back_btn": "← Back to chat",
-        "live_voice_lbl": "Vesper Voice",
+        "live_voice_lbl": "Quillo Voice",
         "live_autoplay_lbl": "Autoplay voice",
         "live_sync_lbl": "Save to thread",
         "live_mic_lbl": "Tap the microphone, speak your message, and stop recording:",
         "live_transcript_title": "Live Transcript & Audio",
         "live_clear_btn": "Clear",
-        "live_empty_info": "Tap the microphone on the left or type below — Vesper replies by voice and text.",
-        "live_input_ph": "Or type a message and Vesper will answer by voice...",
-        "live_spinner": "Vesper is listening & replying...",
-        "live_orb_speaking": "Vesper speaking...",
+        "live_empty_info": "Tap the microphone on the left or type below — Quillo replies by voice and text.",
+        "live_input_ph": "Or type a message and Quillo will answer by voice...",
+        "live_spinner": "Quillo is listening & replying...",
+        "live_orb_speaking": "Quillo speaking...",
         "live_orb_listening": "Processing voice...",
         "live_orb_ready": "Ready to talk",
         "quick_key_lbl": "Enter your Gemini API key for this session:",
@@ -1310,7 +1310,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Editorial Writer",
         "persona_tutor": "Technical Mentor",
         "img_mode_toggle": "Generate / edit image",
-        "img_gen_spinner": "Vesper is creating the image...",
+        "img_gen_spinner": "Quillo is creating the image...",
         "img_done_caption": "Generated image",
         "img_dl_btn": "Download PNG",
         "img_err_prefix": "Could not generate image:",
@@ -1404,7 +1404,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Recent requests",
         "zip_summary_lbl": "ZIP archive ({n} files)",
         "pl_tab_translate": "🌐 Translator",
-        "trans_desc": "Upload a document (.docx, .pdf, .md, .txt) or paste text — Vesper translates it while preserving headings and tables.",
+        "trans_desc": "Upload a document (.docx, .pdf, .md, .txt) or paste text — Quillo translates it while preserving headings and tables.",
         "trans_upload_lbl": "Document to translate (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Or paste text to translate",
         "trans_target_lbl": "Target language",
@@ -1426,7 +1426,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Add custom task...",
         "todo_clear_done": "Clear done",
         "pl_tab_audit": "📑 Contract Audit",
-        "audit_doc_desc": "Upload a contract, invoice, or terms — Vesper extracts amounts, deadlines, and red flags into a table with Excel export.",
+        "audit_doc_desc": "Upload a contract, invoice, or terms — Quillo extracts amounts, deadlines, and red flags into a table with Excel export.",
         "audit_doc_up_lbl": "Contract or invoice (.pdf, .docx, .txt, image)",
         "audit_doc_ta_lbl": "Or paste document text",
         "audit_doc_run_btn": "📑 Run risk & deadline audit",
@@ -1444,7 +1444,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Docs, Data & Web",
         "pl_cat_strategy": "🧠 Strategy, Plans & Study",
         "pl_tab_slides": "🎞️ Presentations",
-        "slides_desc": "Enter a topic or source notes — Vesper builds a full presentation with speaker notes and PowerPoint (.pptx) export.",
+        "slides_desc": "Enter a topic or source notes — Quillo builds a full presentation with speaker notes and PowerPoint (.pptx) export.",
         "slides_topic_lbl": "Topic, goal, or source text",
         "slides_count_lbl": "Slide count",
         "slides_run_btn": "🎞️ Create Presentation",
@@ -1452,7 +1452,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "slides_dl_pptx": "Download (.pptx)",
         "slides_notes_lbl": "Speaker notes",
         "pl_tab_meeting": "🎙️ Meetings",
-        "meet_desc": "Upload audio (.mp3, .wav, .m4a) or record via mic — Vesper extracts transcript, decisions, tasks, and follow-up email.",
+        "meet_desc": "Upload audio (.mp3, .wav, .m4a) or record via mic — Quillo extracts transcript, decisions, tasks, and follow-up email.",
         "meet_up_lbl": "Meeting / lecture audio file",
         "meet_mic_lbl": "Or record directly via microphone",
         "meet_run_btn": "🎙️ Analyze Meeting",
@@ -1476,7 +1476,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "rt_spinner": "Experts are debating and synthesizing recommendations...",
         "rt_send_chat_btn": "💬 Send summary to new chat",
         "pl_tab_planner": "📅 Planner (.ics)",
-        "plan_desc": "Enter goal and start date — Vesper builds a phased roadmap, Gantt chart, and .ics calendar file.",
+        "plan_desc": "Enter goal and start date — Quillo builds a phased roadmap, Gantt chart, and .ics calendar file.",
         "plan_goal_lbl": "Project goal and constraints",
         "plan_start_lbl": "Start date",
         "plan_weeks_lbl": "Duration (weeks)",
@@ -1484,7 +1484,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "plan_spinner": "Planning phases, milestones, and dates...",
         "plan_dl_ics": "Download Calendar (.ics)",
         "pl_tab_study": "🧠 Study Arena",
-        "study_desc": "Paste notes or upload a document — Vesper creates interactive flashcards with adaptive review.",
+        "study_desc": "Paste notes or upload a document — Quillo creates interactive flashcards with adaptive review.",
         "study_up_lbl": "Study material (.pdf, .docx, .md, .txt)",
         "study_ta_lbl": "Or paste study notes",
         "study_run_btn": "🧠 Generate Flashcards",
@@ -1520,7 +1520,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "watch_init_snap": "Initial snapshot saved. Next check will highlight exact changes.",
         "watch_no_diff": "No changes since the last check.",
         "brand_title": "🎨 Brand Kit",
-        "brand_desc": "Configure brand colors, tone, and style — Vesper applies them to HTML/SVG Studio outputs and slide decks.",
+        "brand_desc": "Configure brand colors, tone, and style — Quillo applies them to HTML/SVG Studio outputs and slide decks.",
         "brand_enable_lbl": "Apply Brand Kit in replies & Studio",
         "brand_name_lbl": "Brand name",
         "brand_primary_lbl": "Primary color",
@@ -1619,7 +1619,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Generate Video",
         "vidgen_dl": "⬇️ Download Video (.mp4)",
         "tut_open_btn": "🎓 Start Tutorial (20 Cards)",
-        "tut_badge": "Vesper Tour",
+        "tut_badge": "Quillo Tour",
         "tut_prev": "← Back",
         "tut_next": "Next →",
         "tut_finish": "✅ Finish & Start",
@@ -1646,7 +1646,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Focus",
         "pl_tab_timecapsule": "⏳ Time Capsule",
         "pl_tab_teleprompter": "🎬 Teleprompter",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Fitness & Meals",
         "pl_tab_negotiation": "🎭 Negotiation Drill",
         "pl_tab_floorplan": "🏠 SVG Floorplan",
@@ -1666,8 +1666,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Download Color Diff (.html)",
         "privacy_btn": "🛡️ Privacy Policy",
         "privacy_title": "🛡️ Privacy Policy",
-        "privacy_desc": "Clear overview of how Vesper processes prompts, attachments, voice input, and local browser storage.",
-        "privacy_back_btn": "← Back to Vesper",
+        "privacy_desc": "Clear overview of how Quillo processes prompts, attachments, voice input, and local browser storage.",
+        "privacy_back_btn": "← Back to Quillo",
         "offline_title": "You're offline",
         "offline_desc": "AI replies are paused until your connection returns. Your locally saved workspace stays safe.",
         "offline_retry": "🔄 Try again",
@@ -1694,8 +1694,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Studio artefaktů",
         "hide_studio": "Skrýt studio",
         "attach_label": "Přiložit obrázek, PDF nebo kód",
-        "chat_placeholder": "Napište Vesperovi úkol, dotaz nebo /ui, /svg, /kod, /tabulka...",
-        "hero_placeholder": "Zeptej se Vespera",
+        "chat_placeholder": "Napište Quillovi úkol, dotaz nebo /ui, /svg, /kod, /tabulka...",
+        "hero_placeholder": "Zeptej se Quilla",
         "welcome_title": "Co je dnes na programu?",
         "copy_btn": "Kopírovat",
         "sum_btn": "Shrnout",
@@ -1704,14 +1704,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Otevřít ve studiu",
         "export_md": "Export .md",
         "sources_title": "Ověřené webové zdroje",
-        "thinking_label": "Postup uvažování Vespera",
+        "thinking_label": "Postup uvažování Quilla",
         "studio_title": "Studio Artefaktů",
         "studio_preview": "Živý náhled",
         "studio_editor": "Zdrojový editor",
         "studio_data": "Tabulkový náhled",
         "download_code": "Stáhnout soubor",
         "no_key_title": "Aktivace Gemini API klíče",
-        "no_key_desc": "Vesper automaticky kontroluje Streamlit Secrets a proměnné prostředí, ale zatím nenašel platný klíč.",
+        "no_key_desc": "Quillo automaticky kontroluje Streamlit Secrets a proměnné prostředí, ale zatím nenašel platný klíč.",
         "memory_title": "Trvalá projektová paměť (Knowledge Vault)",
         "memory_desc": "Všechna zapnutá pravidla se automaticky připojují do kontextu každého rozhovoru.",
         "backup_title": "Záloha a obnova pracovního prostoru",
@@ -1720,14 +1720,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefakty",
         "stats_memory": "Aktivní pravidla",
         "live_btn_label": "Live",
-        "live_btn_help": "Spustit Vesper Live hlasový režim",
+        "live_btn_help": "Spustit Quillo Live hlasový režim",
         "send_help": "Odeslat",
         "pin_help": "Připnout / Odepnout",
         "delete_help": "Smazat",
         "expander_tools": "Přejmenovat / Prostor / API",
         "thread_title_label": "Název rozhovoru",
         "workspace_id_label": "ID prostoru (automatické ukládání)",
-        "workspace_id_help": "Pod tímto názvem Vesper ukládá vaše rozhovory.",
+        "workspace_id_help": "Pod tímto názvem Quillo ukládá vaše rozhovory.",
         "switch_workspace_btn": "Přepnout prostor",
         "active_keys_label": "Aktivní klíče",
         "no_key_word": "žádný",
@@ -1771,19 +1771,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Sloupce",
         "studio_json_err": "JSON obsahuje syntaktickou chybu — zkontrolujte jej v editoru.",
         "revert_btn": "Obnovit",
-        "live_title": "Vesper Live",
+        "live_title": "Quillo Live",
         "live_subtitle": "Hlasová konverzace v reálném čase přes Gemini Live API.",
         "live_back_btn": "← Zpět do chatu",
-        "live_voice_lbl": "Hlas Vespera",
+        "live_voice_lbl": "Hlas Quilla",
         "live_autoplay_lbl": "Automatické přehrání",
         "live_sync_lbl": "Ukládat do chatu",
         "live_mic_lbl": "Klikněte na mikrofon, řekněte dotaz a zastavte nahrávání:",
         "live_transcript_title": "Živý přepis a hlasové odpovědi",
         "live_clear_btn": "Vyčistit",
-        "live_empty_info": "Stiskněte mikrofon vlevo nebo napište zprávu níže — Vesper odpoví hlasem i textem.",
-        "live_input_ph": "Nebo napište zprávu a Vesper vám odpoví hlasem...",
-        "live_spinner": "Vesper poslouchá a odpovídá...",
-        "live_orb_speaking": "Vesper mluví...",
+        "live_empty_info": "Stiskněte mikrofon vlevo nebo napište zprávu níže — Quillo odpoví hlasem i textem.",
+        "live_input_ph": "Nebo napište zprávu a Quillo vám odpoví hlasem...",
+        "live_spinner": "Quillo poslouchá a odpovídá...",
+        "live_orb_speaking": "Quillo mluví...",
         "live_orb_listening": "Zpracovávám hlas...",
         "live_orb_ready": "Připraven k rozhovoru",
         "quick_key_lbl": "Zadejte svůj Gemini API klíč pro tuto relaci:",
@@ -1800,7 +1800,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Redaktor & Stratég",
         "persona_tutor": "Osobní mentor",
         "img_mode_toggle": "Generovat / upravit obrázek",
-        "img_gen_spinner": "Vesper vytváří obrázek...",
+        "img_gen_spinner": "Quillo vytváří obrázek...",
         "img_done_caption": "Vygenerovaný obrázek",
         "img_dl_btn": "Stáhnout PNG",
         "img_err_prefix": "Nepodařilo se vygenerovat obrázek:",
@@ -1894,7 +1894,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Poslední dotazy",
         "zip_summary_lbl": "ZIP archiv ({n} souborů)",
         "pl_tab_translate": "🌐 Překladač",
-        "trans_desc": "Nahrajte dokument (.docx, .pdf, .md, .txt) nebo vložte text — Vesper jej přeloží se zachováním nadpisů a tabulek.",
+        "trans_desc": "Nahrajte dokument (.docx, .pdf, .md, .txt) nebo vložte text — Quillo jej přeloží se zachováním nadpisů a tabulek.",
         "trans_upload_lbl": "Dokument k překladu (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Nebo vložte text k překladu",
         "trans_target_lbl": "Cílový jazyk",
@@ -1916,7 +1916,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Přidat vlastní úkol...",
         "todo_clear_done": "Smazat hotové",
         "pl_tab_audit": "📑 Audit smluv",
-        "audit_doc_desc": "Nahrajte smlouvu, fakturu nebo podmínky — Vesper vytáhne částky, termíny a rizika do tabulky s exportem do Excelu.",
+        "audit_doc_desc": "Nahrajte smlouvu, fakturu nebo podmínky — Quillo vytáhne částky, termíny a rizika do tabulky s exportem do Excelu.",
         "audit_doc_up_lbl": "Smlouva nebo faktura (.pdf, .docx, .txt, obrázek)",
         "audit_doc_ta_lbl": "Nebo vložte text dokumentu",
         "audit_doc_run_btn": "📑 Spustit audit rizik a termínů",
@@ -1934,7 +1934,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Dokumenty, Data & Web",
         "pl_cat_strategy": "🧠 Strategie, Plány & Studium",
         "pl_tab_slides": "🎞️ Prezentace",
-        "slides_desc": "Zadejte téma nebo text — Vesper vytvoří prezentaci s náhledem, poznámkami řečníka a exportem do PowerPointu (.pptx).",
+        "slides_desc": "Zadejte téma nebo text — Quillo vytvoří prezentaci s náhledem, poznámkami řečníka a exportem do PowerPointu (.pptx).",
         "slides_topic_lbl": "Téma, cíl nebo text podkladu",
         "slides_count_lbl": "Počet slidů",
         "slides_run_btn": "🎞️ Vytvořit prezentaci",
@@ -1942,7 +1942,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "slides_dl_pptx": "Stáhnout (.pptx)",
         "slides_notes_lbl": "Poznámky řečníka",
         "pl_tab_meeting": "🎙️ Schůzky",
-        "meet_desc": "Nahrajte audio (.mp3, .wav, .m4a) nebo mikrofonem — Vesper vytvoří zápis, rozhodnutí, úkoly a follow-up e-mail.",
+        "meet_desc": "Nahrajte audio (.mp3, .wav, .m4a) nebo mikrofonem — Quillo vytvoří zápis, rozhodnutí, úkoly a follow-up e-mail.",
         "meet_up_lbl": "Audio záznam schůzky / přednášky",
         "meet_mic_lbl": "Nebo nahrajte přímo přes mikrofon",
         "meet_run_btn": "🎙️ Analyzovat schůzku",
@@ -1966,7 +1966,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "rt_spinner": "Experti diskutují a hledají řešení...",
         "rt_send_chat_btn": "💬 Přenést závěry do nového chatu",
         "pl_tab_planner": "📅 Plánovač (.ics)",
-        "plan_desc": "Zadejte cíl a datum startu — Vesper sestaví harmonogram s milníky, Gantt diagramem a souborem .ics do kalendáře.",
+        "plan_desc": "Zadejte cíl a datum startu — Quillo sestaví harmonogram s milníky, Gantt diagramem a souborem .ics do kalendáře.",
         "plan_goal_lbl": "Cíl projektu a omezení",
         "plan_start_lbl": "Datum startu",
         "plan_weeks_lbl": "Trvání (týdny)",
@@ -1974,7 +1974,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "plan_spinner": "Plánuji fáze, milníky a termíny...",
         "plan_dl_ics": "Stáhnout do kalendáře (.ics)",
         "pl_tab_study": "🧠 Studium",
-        "study_desc": "Vložte poznámky nebo nahrajte dokument — Vesper vytvoří interaktivní kartičky s adaptivním procvičováním.",
+        "study_desc": "Vložte poznámky nebo nahrajte dokument — Quillo vytvoří interaktivní kartičky s adaptivním procvičováním.",
         "study_up_lbl": "Studijní materiál (.pdf, .docx, .md, .txt)",
         "study_ta_lbl": "Nebo vložte poznámky / učivo",
         "study_run_btn": "🧠 Vygenerovat kartičky",
@@ -2010,7 +2010,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "watch_init_snap": "První snímek uložen. Při příští kontrole uvidíte přesné rozdíly.",
         "watch_no_diff": "Žádná změna od poslední kontroly.",
         "brand_title": "🎨 Firemní Brand Kit",
-        "brand_desc": "Nastavte barvy, tón a styl značky — Vesper je použije při tvorbě webů, SVG a prezentací.",
+        "brand_desc": "Nastavte barvy, tón a styl značky — Quillo je použije při tvorbě webů, SVG a prezentací.",
         "brand_enable_lbl": "Používat Brand Kit v odpovědích a Studiu",
         "brand_name_lbl": "Název značky",
         "brand_primary_lbl": "Primární barva",
@@ -2109,7 +2109,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Vygenerovat video",
         "vidgen_dl": "⬇️ Stáhnout video (.mp4)",
         "tut_open_btn": "🎓 Spustit tutoriál (20 karet)",
-        "tut_badge": "Průvodce Vesperem",
+        "tut_badge": "Průvodce Quillom",
         "tut_prev": "← Zpět",
         "tut_next": "Další →",
         "tut_finish": "✅ Dokončit a začít",
@@ -2136,7 +2136,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Focus",
         "pl_tab_timecapsule": "⏳ Časová kapsle",
         "pl_tab_teleprompter": "🎬 Teleprompter",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Trénink & Strava",
         "pl_tab_negotiation": "🎭 Vyjednávání",
         "pl_tab_floorplan": "🏠 SVG Půdorys",
@@ -2156,8 +2156,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Stáhnout barevný Diff (.html)",
         "privacy_btn": "🛡️ Zásady soukromí",
         "privacy_title": "🛡️ Zásady ochrany osobních údajů",
-        "privacy_desc": "Přehled, jak Vesper zpracovává zprávy, soubory, hlas a lokální úložiště.",
-        "privacy_back_btn": "← Zpět do Vesperu",
+        "privacy_desc": "Přehled, jak Quillo zpracovává zprávy, soubory, hlas a lokální úložiště.",
+        "privacy_back_btn": "← Zpět do Quilla",
         "offline_title": "Chybí připojení k internetu",
         "offline_desc": "AI odpovědi jsou pozastaveny. Vaše lokálně uložená data v prohlížeči zůstávají v bezpečí.",
         "offline_retry": "🔄 Zkusit znovu",
@@ -2184,8 +2184,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Artefakt-Studio",
         "hide_studio": "Studio ausblenden",
         "attach_label": "Bild, PDF oder Code anhängen",
-        "chat_placeholder": "Schreibe Vesper eine Aufgabe oder /ui, /svg, /kod...",
-        "hero_placeholder": "Frag Vesper etwas",
+        "chat_placeholder": "Schreibe Quillo eine Aufgabe oder /ui, /svg, /kod...",
+        "hero_placeholder": "Frag Quillo etwas",
         "welcome_title": "Was steht heute auf dem Plan?",
         "copy_btn": "Kopieren",
         "sum_btn": "Zusammenfassen",
@@ -2194,14 +2194,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Im Studio öffnen",
         "export_md": "Export .md",
         "sources_title": "Geprüfte Webquellen",
-        "thinking_label": "Denkprozess von Vesper",
+        "thinking_label": "Denkprozess von Quillo",
         "studio_title": "Artefakt-Studio",
         "studio_preview": "Live-Vorschau",
         "studio_editor": "Quellcode-Editor",
         "studio_data": "Tabellenansicht",
         "download_code": "Datei herunterladen",
         "no_key_title": "Gemini API-Schlüssel verbinden",
-        "no_key_desc": "Vesper prüft Streamlit Secrets und Umgebungsvariablen, hat aber noch keinen Schlüssel gefunden.",
+        "no_key_desc": "Quillo prüft Streamlit Secrets und Umgebungsvariablen, hat aber noch keinen Schlüssel gefunden.",
         "memory_title": "Dauerhafter Projektspeicher (Knowledge Vault)",
         "memory_desc": "Aktivierte Regeln werden automatisch in den Kontext jedes Chats eingefügt.",
         "backup_title": "Sicherung & Wiederherstellung",
@@ -2210,14 +2210,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefakte",
         "stats_memory": "Aktive Regeln",
         "live_btn_label": "Live",
-        "live_btn_help": "Vesper Live-Sprachmodus starten",
+        "live_btn_help": "Quillo Live-Sprachmodus starten",
         "send_help": "Senden",
         "pin_help": "Anpinnen / Lösen",
         "delete_help": "Löschen",
         "expander_tools": "Umbenennen / Bereich / API",
         "thread_title_label": "Chat-Titel",
         "workspace_id_label": "Bereichs-ID (Auto-Speicherung)",
-        "workspace_id_help": "Unter dieser ID speichert Vesper Ihre Chats automatisch.",
+        "workspace_id_help": "Unter dieser ID speichert Quillo Ihre Chats automatisch.",
         "switch_workspace_btn": "Bereich wechseln",
         "active_keys_label": "Aktive Schlüssel",
         "no_key_word": "keine",
@@ -2261,19 +2261,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Spalten",
         "studio_json_err": "JSON-Syntaxfehler — bitte im Editor prüfen.",
         "revert_btn": "Zurücksetzen",
-        "live_title": "Vesper Live Sprache",
+        "live_title": "Quillo Live Sprache",
         "live_subtitle": "Echtzeit-Sprachgespräch über die Gemini Live API.",
         "live_back_btn": "← Zurück zum Chat",
-        "live_voice_lbl": "Vesper-Stimme",
+        "live_voice_lbl": "Quillo-Stimme",
         "live_autoplay_lbl": "Automatisch abspielen",
         "live_sync_lbl": "Im Chat speichern",
         "live_mic_lbl": "Mikrofon tippen, sprechen und Aufnahme beenden:",
         "live_transcript_title": "Live-Transkript & Audio",
         "live_clear_btn": "Leeren",
-        "live_empty_info": "Mikrofon links tippen oder unten schreiben — Vesper antwortet per Sprache und Text.",
-        "live_input_ph": "Oder Nachricht schreiben — Vesper antwortet per Stimme...",
-        "live_spinner": "Vesper hört zu und antwortet...",
-        "live_orb_speaking": "Vesper spricht...",
+        "live_empty_info": "Mikrofon links tippen oder unten schreiben — Quillo antwortet per Sprache und Text.",
+        "live_input_ph": "Oder Nachricht schreiben — Quillo antwortet per Stimme...",
+        "live_spinner": "Quillo hört zu und antwortet...",
+        "live_orb_speaking": "Quillo spricht...",
         "live_orb_listening": "Verarbeite Sprache...",
         "live_orb_ready": "Bereit zum Sprechen",
         "quick_key_lbl": "Gemini API-Schlüssel für diese Sitzung eingeben:",
@@ -2290,7 +2290,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Redakteur & Stratege",
         "persona_tutor": "Persönlicher Mentor",
         "img_mode_toggle": "Bild erstellen / bearbeiten",
-        "img_gen_spinner": "Vesper erstellt das Bild...",
+        "img_gen_spinner": "Quillo erstellt das Bild...",
         "img_done_caption": "Erstelltes Bild",
         "img_dl_btn": "PNG herunterladen",
         "img_err_prefix": "Bild konnte nicht erstellt werden:",
@@ -2384,7 +2384,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Letzte Anfragen",
         "zip_summary_lbl": "ZIP-Archiv ({n} Dateien)",
         "pl_tab_translate": "🌐 Übersetzer",
-        "trans_desc": "Dokument (.docx, .pdf, .md, .txt) hochladen oder Text einfügen — Vesper übersetzt unter Beibehaltung der Struktur.",
+        "trans_desc": "Dokument (.docx, .pdf, .md, .txt) hochladen oder Text einfügen — Quillo übersetzt unter Beibehaltung der Struktur.",
         "trans_upload_lbl": "Dokument übersetzen (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Oder Text einfügen",
         "trans_target_lbl": "Zielsprache",
@@ -2406,7 +2406,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Eigene Aufgabe hinzufügen...",
         "todo_clear_done": "Erledigte löschen",
         "pl_tab_audit": "📑 Vertragsprüfung",
-        "audit_doc_desc": "Vertrag oder Rechnung hochladen — Vesper extrahiert Beträge, Fristen und Risiken als Tabelle mit Excel-Export.",
+        "audit_doc_desc": "Vertrag oder Rechnung hochladen — Quillo extrahiert Beträge, Fristen und Risiken als Tabelle mit Excel-Export.",
         "audit_doc_up_lbl": "Vertrag oder Rechnung (.pdf, .docx, .txt, Bild)",
         "audit_doc_ta_lbl": "Oder Dokumenttext einfügen",
         "audit_doc_run_btn": "📑 Risiko- & Fristenprüfung starten",
@@ -2424,7 +2424,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Doku, Daten & Web",
         "pl_cat_strategy": "🧠 Strategie, Pläne & Lernen",
         "pl_tab_slides": "🎞️ Präsentationen",
-        "slides_desc": "Thema oder Notizen eingeben — Vesper erstellt eine Präsentation mit Sprechernotizen und PowerPoint-Export (.pptx).",
+        "slides_desc": "Thema oder Notizen eingeben — Quillo erstellt eine Präsentation mit Sprechernotizen und PowerPoint-Export (.pptx).",
         "slides_topic_lbl": "Thema, Ziel oder Quelltext",
         "slides_count_lbl": "Folienanzahl",
         "slides_run_btn": "🎞️ Präsentation erstellen",
@@ -2432,7 +2432,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "slides_dl_pptx": "Herunterladen (.pptx)",
         "slides_notes_lbl": "Sprechernotizen",
         "pl_tab_meeting": "🎙️ Meetings",
-        "meet_desc": "Audio (.mp3, .wav, .m4a) hochladen oder aufnehmen — Vesper erstellt Transkript, Beschlüsse, Aufgaben & Follow-up-Mail.",
+        "meet_desc": "Audio (.mp3, .wav, .m4a) hochladen oder aufnehmen — Quillo erstellt Transkript, Beschlüsse, Aufgaben & Follow-up-Mail.",
         "meet_up_lbl": "Meeting- / Vorlesungs-Audio",
         "meet_mic_lbl": "Oder direkt über Mikrofon aufnehmen",
         "meet_run_btn": "🎙️ Meeting analysieren",
@@ -2456,7 +2456,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "rt_spinner": "Experten diskutieren und erstellen einen Aktionsplan...",
         "rt_send_chat_btn": "💬 Fazit in neuen Chat übernehmen",
         "pl_tab_planner": "📅 Planer (.ics)",
-        "plan_desc": "Ziel und Startdatum eingeben — Vesper erstellt Meilensteine, Gantt-Diagramm und .ics-Kalenderdatei.",
+        "plan_desc": "Ziel und Startdatum eingeben — Quillo erstellt Meilensteine, Gantt-Diagramm und .ics-Kalenderdatei.",
         "plan_goal_lbl": "Projektziel und Rahmenbedingungen",
         "plan_start_lbl": "Startdatum",
         "plan_weeks_lbl": "Dauer (Wochen)",
@@ -2464,7 +2464,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "plan_spinner": "Plane Phasen, Meilensteine und Termine...",
         "plan_dl_ics": "Kalender herunterladen (.ics)",
         "pl_tab_study": "🧠 Lernarena",
-        "study_desc": "Notizen einfügen oder Dokument hochladen — Vesper erstellt interaktive Lernkarten.",
+        "study_desc": "Notizen einfügen oder Dokument hochladen — Quillo erstellt interaktive Lernkarten.",
         "study_up_lbl": "Lernmaterial (.pdf, .docx, .md, .txt)",
         "study_ta_lbl": "Oder Lernnotizen einfügen",
         "study_run_btn": "🧠 Lernkarten generieren",
@@ -2500,7 +2500,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "watch_init_snap": "Erster Snapshot gespeichert. Beim nächsten Check siehst du genaue Änderungen.",
         "watch_no_diff": "Keine Änderungen seit der letzten Prüfung.",
         "brand_title": "🎨 Brand Kit",
-        "brand_desc": "Markenfarben, Tonfall und Stil festlegen — Vesper nutzt sie im Studio und bei Präsentationen.",
+        "brand_desc": "Markenfarben, Tonfall und Stil festlegen — Quillo nutzt sie im Studio und bei Präsentationen.",
         "brand_enable_lbl": "Brand Kit in Antworten & Studio verwenden",
         "brand_name_lbl": "Markenname",
         "brand_primary_lbl": "Primärfarbe",
@@ -2599,7 +2599,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Video generieren",
         "vidgen_dl": "⬇️ Video herunterladen (.mp4)",
         "tut_open_btn": "🎓 Tutorial starten (20 Karten)",
-        "tut_badge": "Vesper-Einführung",
+        "tut_badge": "Quillo-Einführung",
         "tut_prev": "← Zurück",
         "tut_next": "Weiter →",
         "tut_finish": "✅ Fertig & Starten",
@@ -2626,7 +2626,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Fokus",
         "pl_tab_timecapsule": "⏳ Zeitkapsel",
         "pl_tab_teleprompter": "🎬 Teleprompter",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Fitness & Essen",
         "pl_tab_negotiation": "🎭 Verhandlung",
         "pl_tab_floorplan": "🏠 SVG Grundriss",
@@ -2646,8 +2646,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Farbigen Diff (.html) laden",
         "privacy_btn": "🛡️ Datenschutz",
         "privacy_title": "🛡️ Datenschutzerklärung",
-        "privacy_desc": "Wie Vesper Eingaben, Dateien, Spracheingaben und den lokalen Browser-Speicher verarbeitet.",
-        "privacy_back_btn": "← Zurück zu Vesper",
+        "privacy_desc": "Wie Quillo Eingaben, Dateien, Spracheingaben und den lokalen Browser-Speicher verarbeitet.",
+        "privacy_back_btn": "← Zurück zu Quillo",
         "offline_title": "Keine Internetverbindung",
         "offline_desc": "KI-Antworten pausieren, bis Sie wieder online sind. Lokal gespeicherte Chats bleiben sicher.",
         "offline_retry": "🔄 Erneut versuchen",
@@ -2674,8 +2674,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Estudio de artefactos",
         "hide_studio": "Ocultar estudio",
         "attach_label": "Adjuntar imagen, PDF o código",
-        "chat_placeholder": "Escribe a Vesper una tarea o /ui, /svg, /kod...",
-        "hero_placeholder": "Pregunta a Vesper",
+        "chat_placeholder": "Escribe a Quillo una tarea o /ui, /svg, /kod...",
+        "hero_placeholder": "Pregunta a Quillo",
         "welcome_title": "¿Qué hay en la agenda hoy?",
         "copy_btn": "Copiar",
         "sum_btn": "Resumir",
@@ -2691,7 +2691,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_data": "Tabla de datos",
         "download_code": "Descargar archivo",
         "no_key_title": "Conectar clave API de Gemini",
-        "no_key_desc": "Vesper revisa Streamlit Secrets y variables de entorno, pero no encontró clave activa.",
+        "no_key_desc": "Quillo revisa Streamlit Secrets y variables de entorno, pero no encontró clave activa.",
         "memory_title": "Memoria Persistente del Proyecto",
         "memory_desc": "Las reglas activas se inyectan automáticamente en el contexto de cada chat.",
         "backup_title": "Copia de seguridad y restauración",
@@ -2700,14 +2700,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefactos",
         "stats_memory": "Reglas activas",
         "live_btn_label": "Live",
-        "live_btn_help": "Iniciar modo de voz Vesper Live",
+        "live_btn_help": "Iniciar modo de voz Quillo Live",
         "send_help": "Enviar",
         "pin_help": "Fijar / Soltar",
         "delete_help": "Eliminar",
         "expander_tools": "Renombrar / Espacio / API",
         "thread_title_label": "Título del chat",
         "workspace_id_label": "ID del espacio (autoguardado)",
-        "workspace_id_help": "Vesper guarda automáticamente tus chats bajo este ID.",
+        "workspace_id_help": "Quillo guarda automáticamente tus chats bajo este ID.",
         "switch_workspace_btn": "Cambiar espacio",
         "active_keys_label": "Claves activas",
         "no_key_word": "ninguna",
@@ -2751,19 +2751,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Columnas",
         "studio_json_err": "Error de sintaxis JSON — revísalo en el editor.",
         "revert_btn": "Restaurar",
-        "live_title": "Vesper Live Voz",
+        "live_title": "Quillo Live Voz",
         "live_subtitle": "Conversación de voz en tiempo real con Gemini Live API.",
         "live_back_btn": "← Volver al chat",
-        "live_voice_lbl": "Voz de Vesper",
+        "live_voice_lbl": "Voz de Quillo",
         "live_autoplay_lbl": "Reproducción automática",
         "live_sync_lbl": "Guardar en el chat",
         "live_mic_lbl": "Pulsa el micrófono, habla y detén la grabación:",
         "live_transcript_title": "Transcripción y audio en vivo",
         "live_clear_btn": "Limpiar",
-        "live_empty_info": "Pulsa el micrófono o escribe abajo — Vesper responderá por voz y texto.",
-        "live_input_ph": "O escribe un mensaje y Vesper responderá por voz...",
-        "live_spinner": "Vesper está escuchando...",
-        "live_orb_speaking": "Vesper está hablando...",
+        "live_empty_info": "Pulsa el micrófono o escribe abajo — Quillo responderá por voz y texto.",
+        "live_input_ph": "O escribe un mensaje y Quillo responderá por voz...",
+        "live_spinner": "Quillo está escuchando...",
+        "live_orb_speaking": "Quillo está hablando...",
         "live_orb_listening": "Procesando voz...",
         "live_orb_ready": "Listo para hablar",
         "quick_key_lbl": "Introduce tu clave API de Gemini:",
@@ -2780,7 +2780,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Editor y Estratega",
         "persona_tutor": "Mentor Técnico",
         "img_mode_toggle": "Generar / editar imagen",
-        "img_gen_spinner": "Vesper está creando la imagen...",
+        "img_gen_spinner": "Quillo está creando la imagen...",
         "img_done_caption": "Imagen generada",
         "img_dl_btn": "Descargar PNG",
         "img_err_prefix": "No se pudo generar la imagen:",
@@ -2874,7 +2874,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Consultas recientes",
         "zip_summary_lbl": "Archivo ZIP ({n} archivos)",
         "pl_tab_translate": "🌐 Traductor",
-        "trans_desc": "Sube un documento (.docx, .pdf, .md, .txt) o pega texto — Vesper traduce conservando títulos y tablas.",
+        "trans_desc": "Sube un documento (.docx, .pdf, .md, .txt) o pega texto — Quillo traduce conservando títulos y tablas.",
         "trans_upload_lbl": "Documento a traducir (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "O pega texto para traducir",
         "trans_target_lbl": "Idioma destino",
@@ -2896,7 +2896,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Añadir tarea personalizada...",
         "todo_clear_done": "Limpiar hechas",
         "pl_tab_audit": "📑 Auditoría contratos",
-        "audit_doc_desc": "Sube un contrato o factura — Vesper extrae importes, plazos y riesgos en una tabla exportable a Excel.",
+        "audit_doc_desc": "Sube un contrato o factura — Quillo extrae importes, plazos y riesgos en una tabla exportable a Excel.",
         "audit_doc_up_lbl": "Contrato o factura (.pdf, .docx, .txt, imagen)",
         "audit_doc_ta_lbl": "O pega el texto del documento",
         "audit_doc_run_btn": "📑 Auditar riesgos y plazos",
@@ -2914,7 +2914,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Docs, Datos y Web",
         "pl_cat_strategy": "🧠 Estrategia, Planes y Estudio",
         "pl_tab_slides": "🎞️ Presentaciones",
-        "slides_desc": "Introduce tema o notas — Vesper crea presentaciones con notas del orador y exportación .pptx.",
+        "slides_desc": "Introduce tema o notas — Quillo crea presentaciones con notas del orador y exportación .pptx.",
         "slides_topic_lbl": "Tema, objetivo o texto base",
         "slides_count_lbl": "Número de diapositivas",
         "slides_run_btn": "🎞️ Crear presentación",
@@ -3089,7 +3089,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Generar vídeo",
         "vidgen_dl": "⬇️ Descargar vídeo (.mp4)",
         "tut_open_btn": "🎓 Iniciar tutorial (20 tarjetas)",
-        "tut_badge": "Guía de Vesper",
+        "tut_badge": "Guía de Quillo",
         "tut_prev": "← Atrás",
         "tut_next": "Siguiente →",
         "tut_finish": "✅ Finalizar y empezar",
@@ -3116,7 +3116,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Enfoque",
         "pl_tab_timecapsule": "⏳ Cápsula del tiempo",
         "pl_tab_teleprompter": "🎬 Teleprompter",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Entreno y Dieta",
         "pl_tab_negotiation": "🎭 Negociación",
         "pl_tab_floorplan": "🏠 Plano SVG",
@@ -3136,8 +3136,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Descargar Diff (.html)",
         "privacy_btn": "🛡️ Privacidad",
         "privacy_title": "🛡️ Política de privacidad",
-        "privacy_desc": "Resumen claro de cómo Vesper procesa mensajes, archivos, voz y almacenamiento local.",
-        "privacy_back_btn": "← Volver a Vesper",
+        "privacy_desc": "Resumen claro de cómo Quillo procesa mensajes, archivos, voz y almacenamiento local.",
+        "privacy_back_btn": "← Volver a Quillo",
         "offline_title": "Sin conexión a internet",
         "offline_desc": "Las respuestas de IA están en pausa hasta que vuelva la señal. Tus datos locales siguen a salvo.",
         "offline_retry": "🔄 Reintentar",
@@ -3164,8 +3164,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Studio d'artefacts",
         "hide_studio": "Masquer le studio",
         "attach_label": "Joindre image, PDF ou code",
-        "chat_placeholder": "Demandez à Vesper ou tapez /ui, /svg, /kod...",
-        "hero_placeholder": "Demandez à Vesper",
+        "chat_placeholder": "Demandez à Quillo ou tapez /ui, /svg, /kod...",
+        "hero_placeholder": "Demandez à Quillo",
         "welcome_title": "Qu'y a-t-il au programme aujourd'hui ?",
         "copy_btn": "Copier",
         "sum_btn": "Résumer",
@@ -3174,7 +3174,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Ouvrir dans Studio",
         "export_md": "Exporter .md",
         "sources_title": "Sources web vérifiées",
-        "thinking_label": "Raisonnement de Vesper",
+        "thinking_label": "Raisonnement de Quillo",
         "studio_title": "Studio d'Artefacts",
         "studio_preview": "Aperçu en direct",
         "studio_editor": "Éditeur source",
@@ -3190,7 +3190,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefacts",
         "stats_memory": "Règles actives",
         "live_btn_label": "Live",
-        "live_btn_help": "Lancer le mode vocal Vesper Live",
+        "live_btn_help": "Lancer le mode vocal Quillo Live",
         "send_help": "Envoyer",
         "pin_help": "Épingler / Détacher",
         "delete_help": "Supprimer",
@@ -3241,19 +3241,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Colonnes",
         "studio_json_err": "Erreur JSON — vérifiez dans l'éditeur.",
         "revert_btn": "Rétablir",
-        "live_title": "Vesper Live Voix",
+        "live_title": "Quillo Live Voix",
         "live_subtitle": "Conversation vocale en temps réel via Gemini Live API.",
         "live_back_btn": "← Retour au chat",
-        "live_voice_lbl": "Voix de Vesper",
+        "live_voice_lbl": "Voix de Quillo",
         "live_autoplay_lbl": "Lecture auto",
         "live_sync_lbl": "Enregistrer au chat",
         "live_mic_lbl": "Appuyez sur le micro, parlez puis arrêtez :",
         "live_transcript_title": "Transcription & Audio",
         "live_clear_btn": "Effacer",
-        "live_empty_info": "Utilisez le micro ou écrivez ci-dessous — Vesper répond à la voix.",
+        "live_empty_info": "Utilisez le micro ou écrivez ci-dessous — Quillo répond à la voix.",
         "live_input_ph": "Ou écrivez un message pour une réponse vocale...",
-        "live_spinner": "Vesper écoute et répond...",
-        "live_orb_speaking": "Vesper parle...",
+        "live_spinner": "Quillo écoute et répond...",
+        "live_orb_speaking": "Quillo parle...",
         "live_orb_listening": "Traitement vocal...",
         "live_orb_ready": "Prêt à parler",
         "quick_key_lbl": "Entrez votre clé API Gemini :",
@@ -3270,7 +3270,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Rédacteur & Stratège",
         "persona_tutor": "Mentor Technique",
         "img_mode_toggle": "Générer / modifier image",
-        "img_gen_spinner": "Vesper crée l'image...",
+        "img_gen_spinner": "Quillo crée l'image...",
         "img_done_caption": "Image générée",
         "img_dl_btn": "Télécharger PNG",
         "img_err_prefix": "Impossible de générer l'image :",
@@ -3364,7 +3364,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Requêtes récentes",
         "zip_summary_lbl": "Archive ZIP ({n} fichiers)",
         "pl_tab_translate": "🌐 Traducteur",
-        "trans_desc": "Importez un document (.docx, .pdf, .md, .txt) ou collez du texte — Vesper traduit en préservant titres et tableaux.",
+        "trans_desc": "Importez un document (.docx, .pdf, .md, .txt) ou collez du texte — Quillo traduit en préservant titres et tableaux.",
         "trans_upload_lbl": "Document à traduire (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Ou collez le texte à traduire",
         "trans_target_lbl": "Langue cible",
@@ -3386,7 +3386,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Ajouter une tâche...",
         "todo_clear_done": "Effacer terminées",
         "pl_tab_audit": "📑 Audit contrats",
-        "audit_doc_desc": "Importez un contrat ou une facture — Vesper extrait montants, délais et risques vers un tableau Excel.",
+        "audit_doc_desc": "Importez un contrat ou une facture — Quillo extrait montants, délais et risques vers un tableau Excel.",
         "audit_doc_up_lbl": "Contrat ou facture (.pdf, .docx, .txt, image)",
         "audit_doc_ta_lbl": "Ou collez le texte du document",
         "audit_doc_run_btn": "📑 Lancer l'audit risques et délais",
@@ -3404,7 +3404,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Docs, Données & Web",
         "pl_cat_strategy": "🧠 Stratégie, Plans & Étude",
         "pl_tab_slides": "🎞️ Présentations",
-        "slides_desc": "Saisissez un sujet ou texte — Vesper crée des diapositives avec notes et export PowerPoint (.pptx).",
+        "slides_desc": "Saisissez un sujet ou texte — Quillo crée des diapositives avec notes et export PowerPoint (.pptx).",
         "slides_topic_lbl": "Sujet, objectif ou texte source",
         "slides_count_lbl": "Nombre de diapositives",
         "slides_run_btn": "🎞️ Créer la présentation",
@@ -3412,7 +3412,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "slides_dl_pptx": "Télécharger (.pptx)",
         "slides_notes_lbl": "Notes de l'orateur",
         "pl_tab_meeting": "🎙️ Réunions",
-        "meet_desc": "Importez un audio (.mp3, .wav, .m4a) ou enregistrez — Vesper extrait transcription, décisions et tâches.",
+        "meet_desc": "Importez un audio (.mp3, .wav, .m4a) ou enregistrez — Quillo extrait transcription, décisions et tâches.",
         "meet_up_lbl": "Audio de réunion / cours",
         "meet_mic_lbl": "Ou enregistrer au micro",
         "meet_run_btn": "🎙️ Analyser la réunion",
@@ -3579,7 +3579,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Générer la vidéo",
         "vidgen_dl": "⬇️ Télécharger (.mp4)",
         "tut_open_btn": "🎓 Lancer le tutoriel (20 cartes)",
-        "tut_badge": "Guide Vesper",
+        "tut_badge": "Guide Quillo",
         "tut_prev": "← Précédent",
         "tut_next": "Suivant →",
         "tut_finish": "✅ Terminer",
@@ -3606,7 +3606,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Focus",
         "pl_tab_timecapsule": "⏳ Capsule temporelle",
         "pl_tab_teleprompter": "🎬 Téléprompteur",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Sport & Repas",
         "pl_tab_negotiation": "🎭 Négociation",
         "pl_tab_floorplan": "🏠 Plan SVG",
@@ -3626,8 +3626,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Télécharger Diff (.html)",
         "privacy_btn": "🛡️ Confidentialité",
         "privacy_title": "🛡️ Politique de confidentialité",
-        "privacy_desc": "Comment Vesper traite vos messages, fichiers, voix et le stockage local du navigateur.",
-        "privacy_back_btn": "← Retour à Vesper",
+        "privacy_desc": "Comment Quillo traite vos messages, fichiers, voix et le stockage local du navigateur.",
+        "privacy_back_btn": "← Retour à Quillo",
         "offline_title": "Vous êtes hors ligne",
         "offline_desc": "Les réponses IA sont en pause jusqu'au retour de la connexion. Vos données locales restent intactes.",
         "offline_retry": "🔄 Réessayer",
@@ -3654,8 +3654,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Studio artefaktów",
         "hide_studio": "Ukryj studio",
         "attach_label": "Załącz obraz, PDF lub kod",
-        "chat_placeholder": "Napisz pytanie do Vespera lub /ui, /svg, /kod...",
-        "hero_placeholder": "Zapytaj Vespera",
+        "chat_placeholder": "Napisz pytanie do Quilla lub /ui, /svg, /kod...",
+        "hero_placeholder": "Zapytaj Quilla",
         "welcome_title": "Co jest dziś w planie?",
         "copy_btn": "Kopiuj",
         "sum_btn": "Podsumuj",
@@ -3664,7 +3664,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Otwórz w Studiu",
         "export_md": "Eksport .md",
         "sources_title": "Zweryfikowane źródła",
-        "thinking_label": "Proces myślenia Vespera",
+        "thinking_label": "Proces myślenia Quilla",
         "studio_title": "Studio Artefaktów",
         "studio_preview": "Podgląd na żywo",
         "studio_editor": "Edytor kodu",
@@ -3680,14 +3680,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefakty",
         "stats_memory": "Aktywne reguły",
         "live_btn_label": "Live",
-        "live_btn_help": "Uruchom tryb głosowy Vesper Live",
+        "live_btn_help": "Uruchom tryb głosowy Quillo Live",
         "send_help": "Wyślij",
         "pin_help": "Przypnij / Odepnij",
         "delete_help": "Usuń",
         "expander_tools": "Zmień nazwę / Przestrzeń / API",
         "thread_title_label": "Nazwa rozmowy",
         "workspace_id_label": "ID przestrzeni (autozapis)",
-        "workspace_id_help": "Pod tą nazwą Vesper zapisuje Twoje rozmowy.",
+        "workspace_id_help": "Pod tą nazwą Quillo zapisuje Twoje rozmowy.",
         "switch_workspace_btn": "Przełącz przestrzeń",
         "active_keys_label": "Aktywne klucze",
         "no_key_word": "brak",
@@ -3731,19 +3731,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Kolumny",
         "studio_json_err": "Błąd składni JSON — sprawdź w edytorze.",
         "revert_btn": "Przywróć",
-        "live_title": "Vesper Live Głos",
+        "live_title": "Quillo Live Głos",
         "live_subtitle": "Rozmowa głosowa na żywo przez Gemini Live API.",
         "live_back_btn": "← Wróć do czatu",
-        "live_voice_lbl": "Głos Vespera",
+        "live_voice_lbl": "Głos Quilla",
         "live_autoplay_lbl": "Autoodtwarzanie",
         "live_sync_lbl": "Zapisuj w czacie",
         "live_mic_lbl": "Kliknij mikrofon, mów i zatrzymaj nagrywanie:",
         "live_transcript_title": "Transkrypcja na żywo i audio",
         "live_clear_btn": "Wyczyść",
-        "live_empty_info": "Naciśnij mikrofon lub napisz poniżej — Vesper odpowie głosem.",
-        "live_input_ph": "Lub napisz wiadomość, a Vesper odpowie głosem...",
-        "live_spinner": "Vesper słucha i odpowiada...",
-        "live_orb_speaking": "Vesper mówi...",
+        "live_empty_info": "Naciśnij mikrofon lub napisz poniżej — Quillo odpowie głosem.",
+        "live_input_ph": "Lub napisz wiadomość, a Quillo odpowie głosem...",
+        "live_spinner": "Quillo słucha i odpowiada...",
+        "live_orb_speaking": "Quillo mówi...",
         "live_orb_listening": "Przetwarzam głos...",
         "live_orb_ready": "Gotowy do rozmowy",
         "quick_key_lbl": "Wpisz swój klucz Gemini API:",
@@ -3760,7 +3760,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Redaktor i Strateg",
         "persona_tutor": "Mentor Techniczny",
         "img_mode_toggle": "Generuj / edytuj obraz",
-        "img_gen_spinner": "Vesper tworzy obraz...",
+        "img_gen_spinner": "Quillo tworzy obraz...",
         "img_done_caption": "Wygenerowany obraz",
         "img_dl_btn": "Pobierz PNG",
         "img_err_prefix": "Nie udało się utworzyć obrazu:",
@@ -3854,7 +3854,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Ostatnie zapytania",
         "zip_summary_lbl": "Archiwum ZIP ({n} plików)",
         "pl_tab_translate": "🌐 Tłumacz",
-        "trans_desc": "Prześlij dokument (.docx, .pdf, .md, .txt) lub wklej tekst — Vesper przetłumaczy z zachowaniem struktury.",
+        "trans_desc": "Prześlij dokument (.docx, .pdf, .md, .txt) lub wklej tekst — Quillo przetłumaczy z zachowaniem struktury.",
         "trans_upload_lbl": "Dokument do tłumaczenia (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Lub wklej tekst do tłumaczenia",
         "trans_target_lbl": "Język docelowy",
@@ -3876,7 +3876,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Dodaj własne zadanie...",
         "todo_clear_done": "Usuń ukończone",
         "pl_tab_audit": "📑 Audyt umów",
-        "audit_doc_desc": "Prześlij umowę lub fakturę — Vesper wyciągnie kwoty, terminy i ryzyka do tabeli z eksportem do Excela.",
+        "audit_doc_desc": "Prześlij umowę lub fakturę — Quillo wyciągnie kwoty, terminy i ryzyka do tabeli z eksportem do Excela.",
         "audit_doc_up_lbl": "Umowa lub faktura (.pdf, .docx, .txt, obraz)",
         "audit_doc_ta_lbl": "Lub wklej treść dokumentu",
         "audit_doc_run_btn": "📑 Uruchom audyt ryzyk i terminów",
@@ -3894,7 +3894,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Dokumenty, Dane i Web",
         "pl_cat_strategy": "🧠 Strategia, Plany i Nauka",
         "pl_tab_slides": "🎞️ Prezentacje",
-        "slides_desc": "Podaj temat lub notatki — Vesper stworzy prezentację z notatkami mówcy i eksportem .pptx.",
+        "slides_desc": "Podaj temat lub notatki — Quillo stworzy prezentację z notatkami mówcy i eksportem .pptx.",
         "slides_topic_lbl": "Temat, cel lub tekst źródłowy",
         "slides_count_lbl": "Liczba slajdów",
         "slides_run_btn": "🎞️ Utwórz prezentację",
@@ -4069,7 +4069,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Wygeneruj wideo",
         "vidgen_dl": "⬇️ Pobierz wideo (.mp4)",
         "tut_open_btn": "🎓 Uruchom samouczek (20 kart)",
-        "tut_badge": "Przewodnik Vesper",
+        "tut_badge": "Przewodnik Quillo",
         "tut_prev": "← Wstecz",
         "tut_next": "Dalej →",
         "tut_finish": "✅ Zakończ i zacznij",
@@ -4096,7 +4096,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Skupienie",
         "pl_tab_timecapsule": "⏳ Kapsuła czasu",
         "pl_tab_teleprompter": "🎬 Teleprompter",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Trening i Dieta",
         "pl_tab_negotiation": "🎭 Negocjacje",
         "pl_tab_floorplan": "🏠 Plan SVG",
@@ -4116,8 +4116,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Pobierz kolorowy Diff (.html)",
         "privacy_btn": "🛡️ Prywatność",
         "privacy_title": "🛡️ Polityka prywatności",
-        "privacy_desc": "Przejrzysty opis przetwarzania wiadomości, plików, głosu i pamięci lokalnej przez Vesper.",
-        "privacy_back_btn": "← Wróć do Vespera",
+        "privacy_desc": "Przejrzysty opis przetwarzania wiadomości, plików, głosu i pamięci lokalnej przez Quillo.",
+        "privacy_back_btn": "← Wróć do Quilla",
         "offline_title": "Brak połączenia z internetem",
         "offline_desc": "Odpowiedzi AI są wstrzymane do czasu powrotu sieci. Twoje dane lokalne są bezpieczne.",
         "offline_retry": "🔄 Spróbuj ponownie",
@@ -4144,8 +4144,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Stúdió",
         "hide_studio": "Stúdió elrejtése",
         "attach_label": "Kép, PDF vagy kód csatolása",
-        "chat_placeholder": "Írj feladatot Vespernek vagy /ui, /svg, /kod...",
-        "hero_placeholder": "Kérdezd Vespert",
+        "chat_placeholder": "Írj feladatot Quillonek vagy /ui, /svg, /kod...",
+        "hero_placeholder": "Kérdezd Quillot",
         "welcome_title": "Mi van ma napirenden?",
         "copy_btn": "Másolás",
         "sum_btn": "Összegzés",
@@ -4154,7 +4154,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Megnyitás Stúdióban",
         "export_md": "Export .md",
         "sources_title": "Ellenőrzött források",
-        "thinking_label": "Vesper gondolatmenete",
+        "thinking_label": "Quillo gondolatmenete",
         "studio_title": "Artefakt Stúdió",
         "studio_preview": "Élő előnézet",
         "studio_editor": "Forrásszerkesztő",
@@ -4170,14 +4170,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefaktok",
         "stats_memory": "Aktív szabályok",
         "live_btn_label": "Live",
-        "live_btn_help": "Vesper Live hangmód indítása",
+        "live_btn_help": "Quillo Live hangmód indítása",
         "send_help": "Küldés",
         "pin_help": "Kitűzés / Levétel",
         "delete_help": "Törlés",
         "expander_tools": "Átnevezés / Munkatér / API",
         "thread_title_label": "Beszélgetés címe",
         "workspace_id_label": "Munkatér ID (automatikus mentés)",
-        "workspace_id_help": "Vesper ezen a néven menti a beszélgetéseket.",
+        "workspace_id_help": "Quillo ezen a néven menti a beszélgetéseket.",
         "switch_workspace_btn": "Váltás",
         "active_keys_label": "Aktív kulcsok",
         "no_key_word": "nincs",
@@ -4221,19 +4221,19 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Oszlopok",
         "studio_json_err": "JSON szintaxishiba.",
         "revert_btn": "Visszaállítás",
-        "live_title": "Vesper Live Hang",
+        "live_title": "Quillo Live Hang",
         "live_subtitle": "Valós idejű hangbeszélgetés a Gemini Live API segítségével.",
         "live_back_btn": "← Vissza a chathez",
-        "live_voice_lbl": "Vesper hangja",
+        "live_voice_lbl": "Quillo hangja",
         "live_autoplay_lbl": "Automatikus lejátszás",
         "live_sync_lbl": "Mentés a chatbe",
         "live_mic_lbl": "Nyomd meg a mikrofont és beszélj:",
         "live_transcript_title": "Élő átirat és hang",
         "live_clear_btn": "Törlés",
-        "live_empty_info": "Használd a mikrofont vagy írj alább — Vesper hanggal válaszol.",
+        "live_empty_info": "Használd a mikrofont vagy írj alább — Quillo hanggal válaszol.",
         "live_input_ph": "Vagy írj üzenetet hangválaszhoz...",
-        "live_spinner": "Vesper figyel és válaszol...",
-        "live_orb_speaking": "Vesper beszél...",
+        "live_spinner": "Quillo figyel és válaszol...",
+        "live_orb_speaking": "Quillo beszél...",
         "live_orb_listening": "Feldolgozás...",
         "live_orb_ready": "Készen áll",
         "quick_key_lbl": "Add meg a Gemini API kulcsot:",
@@ -4250,7 +4250,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Szerkesztő",
         "persona_tutor": "Mentor",
         "img_mode_toggle": "Kép létrehozása / szerkesztése",
-        "img_gen_spinner": "A Vesper elkészíti a képet...",
+        "img_gen_spinner": "A Quillo elkészíti a képet...",
         "img_done_caption": "Létrehozott kép",
         "img_dl_btn": "PNG letöltése",
         "img_err_prefix": "Nem sikerült elkészíteni a képet:",
@@ -4344,7 +4344,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Legutóbbi kérések",
         "zip_summary_lbl": "ZIP archívum ({n} fájl)",
         "pl_tab_translate": "🌐 Fordító",
-        "trans_desc": "Töltsön fel dokumentumot (.docx, .pdf, .md, .txt) vagy illesszen be szöveget — Vesper szerkezetmegőrzéssel fordít.",
+        "trans_desc": "Töltsön fel dokumentumot (.docx, .pdf, .md, .txt) vagy illesszen be szöveget — Quillo szerkezetmegőrzéssel fordít.",
         "trans_upload_lbl": "Fordítandó dokumentum (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Vagy illessze be a szöveget",
         "trans_target_lbl": "Célnyelv",
@@ -4366,7 +4366,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Új feladat hozzáadása...",
         "todo_clear_done": "Készek törlése",
         "pl_tab_audit": "📑 Szerződésaudit",
-        "audit_doc_desc": "Töltsön fel szerződést vagy számlát — Vesper kinyeri az összegeket, határidőket és kockázatokat Excel exporttal.",
+        "audit_doc_desc": "Töltsön fel szerződést vagy számlát — Quillo kinyeri az összegeket, határidőket és kockázatokat Excel exporttal.",
         "audit_doc_up_lbl": "Szerződés vagy számla (.pdf, .docx, .txt, kép)",
         "audit_doc_ta_lbl": "Vagy illessze be a dokumentum szövegét",
         "audit_doc_run_btn": "📑 Kockázat- és határidő-audit",
@@ -4384,7 +4384,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Dokumentumok, Adatok & Web",
         "pl_cat_strategy": "🧠 Stratégia, Tervek & Tanulás",
         "pl_tab_slides": "🎞️ Prezentációk",
-        "slides_desc": "Add meg a témát — a Vesper előadói jegyzetekkel és .pptx exporttal készít prezentációt.",
+        "slides_desc": "Add meg a témát — a Quillo előadói jegyzetekkel és .pptx exporttal készít prezentációt.",
         "slides_topic_lbl": "Téma vagy forrásszöveg",
         "slides_count_lbl": "Diák száma",
         "slides_run_btn": "🎞️ Prezentáció készítése",
@@ -4559,7 +4559,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Videó generálása",
         "vidgen_dl": "⬇️ Videó letöltése (.mp4)",
         "tut_open_btn": "🎓 Bemutató indítása (20 kártya)",
-        "tut_badge": "Vesper útmutató",
+        "tut_badge": "Quillo útmutató",
         "tut_prev": "← Vissza",
         "tut_next": "Tovább →",
         "tut_finish": "✅ Befejezés",
@@ -4586,7 +4586,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Fókusz",
         "pl_tab_timecapsule": "⏳ Időkapszula",
         "pl_tab_teleprompter": "🎬 Súgógép",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Edzés & Étrend",
         "pl_tab_negotiation": "🎭 Tárgyalás",
         "pl_tab_floorplan": "🏠 SVG Alaprajz",
@@ -4606,8 +4606,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Színes Diff (.html) letöltése",
         "privacy_btn": "🛡️ Adatvédelem",
         "privacy_title": "🛡️ Adatvédelmi irányelvek",
-        "privacy_desc": "Hogyan kezeli a Vesper az üzeneteket, fájlokat, hangot és a helyi böngészőtárolást.",
-        "privacy_back_btn": "← Vissza a Vesperbe",
+        "privacy_desc": "Hogyan kezeli a Quillo az üzeneteket, fájlokat, hangot és a helyi böngészőtárolást.",
+        "privacy_back_btn": "← Vissza a Quillobe",
         "offline_title": "Nincs internetkapcsolat",
         "offline_desc": "Az AI-válaszok szünetelnek a kapcsolat helyreállásáig. A helyi adataid biztonságban vannak.",
         "offline_retry": "🔄 Újra",
@@ -4634,8 +4634,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Studio artefatti",
         "hide_studio": "Nascondi Studio",
         "attach_label": "Allega immagine, PDF o codice",
-        "chat_placeholder": "Chiedi a Vesper o usa /ui, /svg, /kod...",
-        "hero_placeholder": "Chiedi a Vesper",
+        "chat_placeholder": "Chiedi a Quillo o usa /ui, /svg, /kod...",
+        "hero_placeholder": "Chiedi a Quillo",
         "welcome_title": "Cosa c'è in programma oggi?",
         "copy_btn": "Copia",
         "sum_btn": "Riassumi",
@@ -4644,7 +4644,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Apri nello Studio",
         "export_md": "Esporta .md",
         "sources_title": "Fonti web verificate",
-        "thinking_label": "Ragionamento di Vesper",
+        "thinking_label": "Ragionamento di Quillo",
         "studio_title": "Studio Artefatti",
         "studio_preview": "Anteprima live",
         "studio_editor": "Editor codice",
@@ -4660,14 +4660,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Artefatti",
         "stats_memory": "Regole attive",
         "live_btn_label": "Live",
-        "live_btn_help": "Avvia modalità vocale Vesper Live",
+        "live_btn_help": "Avvia modalità vocale Quillo Live",
         "send_help": "Invia",
         "pin_help": "Fissa / Rimuovi",
         "delete_help": "Elimina",
         "expander_tools": "Rinomina / Spazio / API",
         "thread_title_label": "Titolo chat",
         "workspace_id_label": "ID spazio (salvataggio auto)",
-        "workspace_id_help": "Vesper salva automaticamente le chat con questo ID.",
+        "workspace_id_help": "Quillo salva automaticamente le chat con questo ID.",
         "switch_workspace_btn": "Cambia spazio",
         "active_keys_label": "Chiavi attive",
         "no_key_word": "nessuna",
@@ -4711,10 +4711,10 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Colonne",
         "studio_json_err": "Errore JSON.",
         "revert_btn": "Ripristina",
-        "live_title": "Vesper Live Voce",
+        "live_title": "Quillo Live Voce",
         "live_subtitle": "Conversazione vocale in tempo reale con Gemini Live API.",
         "live_back_btn": "← Torna alla chat",
-        "live_voice_lbl": "Voce di Vesper",
+        "live_voice_lbl": "Voce di Quillo",
         "live_autoplay_lbl": "Riproduzione auto",
         "live_sync_lbl": "Salva nella chat",
         "live_mic_lbl": "Tocca il microfono e parla:",
@@ -4722,8 +4722,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "live_clear_btn": "Pulisci",
         "live_empty_info": "Usa il microfono o scrivi qui sotto.",
         "live_input_ph": "Oppure scrivi per una risposta vocale...",
-        "live_spinner": "Vesper sta ascoltando...",
-        "live_orb_speaking": "Vesper parla...",
+        "live_spinner": "Quillo sta ascoltando...",
+        "live_orb_speaking": "Quillo parla...",
         "live_orb_listening": "Elaborazione...",
         "live_orb_ready": "Pronto",
         "quick_key_lbl": "Inserisci chiave API Gemini:",
@@ -4740,7 +4740,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Redattore & Stratega",
         "persona_tutor": "Mentore Tecnico",
         "img_mode_toggle": "Genera / modifica immagine",
-        "img_gen_spinner": "Vesper sta creando l'immagine...",
+        "img_gen_spinner": "Quillo sta creando l'immagine...",
         "img_done_caption": "Immagine generata",
         "img_dl_btn": "Scarica PNG",
         "img_err_prefix": "Impossibile generare l'immagine:",
@@ -4834,7 +4834,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Richieste recenti",
         "zip_summary_lbl": "Archivio ZIP ({n} file)",
         "pl_tab_translate": "🌐 Traduttore",
-        "trans_desc": "Carica un documento (.docx, .pdf, .md, .txt) o incolla testo — Vesper traduce preservando titoli e tabelle.",
+        "trans_desc": "Carica un documento (.docx, .pdf, .md, .txt) o incolla testo — Quillo traduce preservando titoli e tabelle.",
         "trans_upload_lbl": "Documento da tradurre (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Oppure incolla il testo",
         "trans_target_lbl": "Lingua di destinazione",
@@ -4856,7 +4856,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Aggiungi attività...",
         "todo_clear_done": "Rimuovi completate",
         "pl_tab_audit": "📑 Audit contratti",
-        "audit_doc_desc": "Carica contratto o fattura — Vesper estrae importi, scadenze e rischi in tabella esportabile in Excel.",
+        "audit_doc_desc": "Carica contratto o fattura — Quillo estrae importi, scadenze e rischi in tabella esportabile in Excel.",
         "audit_doc_up_lbl": "Contratto o fattura (.pdf, .docx, .txt, immagine)",
         "audit_doc_ta_lbl": "Oppure incolla testo documento",
         "audit_doc_run_btn": "📑 Avvia audit rischi e scadenze",
@@ -4874,7 +4874,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Documenti, Dati e Web",
         "pl_cat_strategy": "🧠 Strategia, Piani e Studio",
         "pl_tab_slides": "🎞️ Presentazioni",
-        "slides_desc": "Inserisci tema o appunti — Vesper crea slide con note del relatore ed export .pptx.",
+        "slides_desc": "Inserisci tema o appunti — Quillo crea slide con note del relatore ed export .pptx.",
         "slides_topic_lbl": "Tema o testo sorgente",
         "slides_count_lbl": "Numero di slide",
         "slides_run_btn": "🎞️ Crea presentazione",
@@ -5049,7 +5049,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Genera video",
         "vidgen_dl": "⬇️ Scarica video (.mp4)",
         "tut_open_btn": "🎓 Avvia tutorial (20 schede)",
-        "tut_badge": "Guida Vesper",
+        "tut_badge": "Guida Quillo",
         "tut_prev": "← Indietro",
         "tut_next": "Avanti →",
         "tut_finish": "✅ Fine e inizia",
@@ -5076,7 +5076,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Focus",
         "pl_tab_timecapsule": "⏳ Capsula del tempo",
         "pl_tab_teleprompter": "🎬 Gobbo elettronico",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Fitness & Dieta",
         "pl_tab_negotiation": "🎭 Negoziazione",
         "pl_tab_floorplan": "🏠 Pianta SVG",
@@ -5096,8 +5096,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Scarica Diff (.html)",
         "privacy_btn": "🛡️ Privacy",
         "privacy_title": "🛡️ Informativa sulla privacy",
-        "privacy_desc": "Come Vesper gestisce messaggi, allegati, voce e archiviazione locale nel browser.",
-        "privacy_back_btn": "← Torna a Vesper",
+        "privacy_desc": "Come Quillo gestisce messaggi, allegati, voce e archiviazione locale nel browser.",
+        "privacy_back_btn": "← Torna a Quillo",
         "offline_title": "Sei offline",
         "offline_desc": "Le risposte AI sono in pausa fino al ripristino della rete. I dati salvati localmente sono al sicuro.",
         "offline_retry": "🔄 Riprova",
@@ -5124,8 +5124,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Студія артефактів",
         "hide_studio": "Сховати студію",
         "attach_label": "Додати зображення, PDF або код",
-        "chat_placeholder": "Напишіть Vesper завдання або /ui, /svg, /kod...",
-        "hero_placeholder": "Запитайте Vesper",
+        "chat_placeholder": "Напишіть Quillo завдання або /ui, /svg, /kod...",
+        "hero_placeholder": "Запитайте Quillo",
         "welcome_title": "Що сьогодні на порядку денному?",
         "copy_btn": "Копіювати",
         "sum_btn": "Підсумувати",
@@ -5134,7 +5134,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Відкрити в Студії",
         "export_md": "Експорт .md",
         "sources_title": "Перевірені джерела",
-        "thinking_label": "Хід думок Vesper",
+        "thinking_label": "Хід думок Quillo",
         "studio_title": "Студія Артефактів",
         "studio_preview": "Живий перегляд",
         "studio_editor": "Редактор коду",
@@ -5150,7 +5150,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Артефакти",
         "stats_memory": "Активні правила",
         "live_btn_label": "Live",
-        "live_btn_help": "Запустити голосовий режим Vesper Live",
+        "live_btn_help": "Запустити голосовий режим Quillo Live",
         "send_help": "Надіслати",
         "pin_help": "Закріпити / Відкріпити",
         "delete_help": "Видалити",
@@ -5201,10 +5201,10 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Стовпці",
         "studio_json_err": "Помилка синтаксису JSON.",
         "revert_btn": "Відновити",
-        "live_title": "Vesper Live Голос",
+        "live_title": "Quillo Live Голос",
         "live_subtitle": "Голосовий діалог у реальному часі через Gemini Live API.",
         "live_back_btn": "← Назад до чату",
-        "live_voice_lbl": "Голос Vesper",
+        "live_voice_lbl": "Голос Quillo",
         "live_autoplay_lbl": "Автовідтворення",
         "live_sync_lbl": "Зберігати в чат",
         "live_mic_lbl": "Натисніть мікрофон та говоріть:",
@@ -5212,8 +5212,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "live_clear_btn": "Очистити",
         "live_empty_info": "Натисніть мікрофон або напишіть нижче.",
         "live_input_ph": "Або напишіть повідомлення для голосової відповіді...",
-        "live_spinner": "Vesper слухає та відповідає...",
-        "live_orb_speaking": "Vesper говорить...",
+        "live_spinner": "Quillo слухає та відповідає...",
+        "live_orb_speaking": "Quillo говорить...",
         "live_orb_listening": "Обробка голосу...",
         "live_orb_ready": "Готовий до розмови",
         "quick_key_lbl": "Введіть ключ Gemini API:",
@@ -5230,7 +5230,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Редактор і стратег",
         "persona_tutor": "Технічний ментор",
         "img_mode_toggle": "Створити / змінити зображення",
-        "img_gen_spinner": "Vesper створює зображення...",
+        "img_gen_spinner": "Quillo створює зображення...",
         "img_done_caption": "Згенероване зображення",
         "img_dl_btn": "Завантажити PNG",
         "img_err_prefix": "Не вдалося створити зображення:",
@@ -5324,7 +5324,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Останні запити",
         "zip_summary_lbl": "ZIP-архів ({n} файлів)",
         "pl_tab_translate": "🌐 Перекладач",
-        "trans_desc": "Завантажте документ (.docx, .pdf, .md, .txt) або вставте текст — Vesper перекладе зі збереженням структури.",
+        "trans_desc": "Завантажте документ (.docx, .pdf, .md, .txt) або вставте текст — Quillo перекладе зі збереженням структури.",
         "trans_upload_lbl": "Документ для перекладу (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Або вставте текст",
         "trans_target_lbl": "Цільова мова",
@@ -5346,7 +5346,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Додати завдання...",
         "todo_clear_done": "Видалити виконані",
         "pl_tab_audit": "📑 Аудит договорів",
-        "audit_doc_desc": "Завантажте договір або рахунок — Vesper виділить суми, терміни та ризики у таблицю Excel.",
+        "audit_doc_desc": "Завантажте договір або рахунок — Quillo виділить суми, терміни та ризики у таблицю Excel.",
         "audit_doc_up_lbl": "Договір або рахунок (.pdf, .docx, .txt, фото)",
         "audit_doc_ta_lbl": "Або вставте текст документа",
         "audit_doc_run_btn": "📑 Запустити аудит ризиків",
@@ -5364,7 +5364,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Документи, Дані та Веб",
         "pl_cat_strategy": "🧠 Стратегія, Плани та Навчання",
         "pl_tab_slides": "🎞️ Презентації",
-        "slides_desc": "Введіть тему або нотатки — Vesper створить презентацію з нотатками спікера та експортом .pptx.",
+        "slides_desc": "Введіть тему або нотатки — Quillo створить презентацію з нотатками спікера та експортом .pptx.",
         "slides_topic_lbl": "Тема або вихідний текст",
         "slides_count_lbl": "Кількість слайдів",
         "slides_run_btn": "🎞️ Створити презентацію",
@@ -5539,7 +5539,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Згенерувати відео",
         "vidgen_dl": "⬇️ Завантажити відео (.mp4)",
         "tut_open_btn": "🎓 Запустити туторіал (20 карток)",
-        "tut_badge": "Гід по Vesper",
+        "tut_badge": "Гід по Quillo",
         "tut_prev": "← Назад",
         "tut_next": "Далі →",
         "tut_finish": "✅ Завершити",
@@ -5566,7 +5566,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Фокус",
         "pl_tab_timecapsule": "⏳ Капсула часу",
         "pl_tab_teleprompter": "🎬 Телесуфлер",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Фітнес і Раціон",
         "pl_tab_negotiation": "🎭 Переговори",
         "pl_tab_floorplan": "🏠 SVG План",
@@ -5586,8 +5586,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Завантажити Diff (.html)",
         "privacy_btn": "🛡️ Конфіденційність",
         "privacy_title": "🛡️ Політика конфіденційності",
-        "privacy_desc": "Як Vesper обробляє повідомлення, файли, голос і локальне сховище браузера.",
-        "privacy_back_btn": "← Назад до Vesper",
+        "privacy_desc": "Як Quillo обробляє повідомлення, файли, голос і локальне сховище браузера.",
+        "privacy_back_btn": "← Назад до Quillo",
         "offline_title": "Немає з'єднання з інтернетом",
         "offline_desc": "Відповіді ШІ призупинено до відновлення мережі. Ваші локальні дані в безпеці.",
         "offline_retry": "🔄 Спробувати знову",
@@ -5614,8 +5614,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "show_studio": "Студия артефактов",
         "hide_studio": "Скрыть студию",
         "attach_label": "Прикрепить фото, PDF или код",
-        "chat_placeholder": "Напишите Vesper задачу или /ui, /svg, /kod...",
-        "hero_placeholder": "Спросите Vesper",
+        "chat_placeholder": "Напишите Quillo задачу или /ui, /svg, /kod...",
+        "hero_placeholder": "Спросите Quillo",
         "welcome_title": "Что сегодня в планах?",
         "copy_btn": "Копировать",
         "sum_btn": "Кратко",
@@ -5624,7 +5624,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "open_studio_btn": "Открыть в Студии",
         "export_md": "Экспорт .md",
         "sources_title": "Проверенные источники",
-        "thinking_label": "Ход рассуждений Vesper",
+        "thinking_label": "Ход рассуждений Quillo",
         "studio_title": "Студия Артефактов",
         "studio_preview": "Предпросмотр",
         "studio_editor": "Редактор кода",
@@ -5640,7 +5640,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "stats_artifacts": "Артефакты",
         "stats_memory": "Активные правила",
         "live_btn_label": "Live",
-        "live_btn_help": "Запустить голосовой режим Vesper Live",
+        "live_btn_help": "Запустить голосовой режим Quillo Live",
         "send_help": "Отправить",
         "pin_help": "Закрепить / Открепить",
         "delete_help": "Удалить",
@@ -5691,10 +5691,10 @@ I18N: Dict[str, Dict[str, str]] = {
         "studio_cols_lbl": "Столбцы",
         "studio_json_err": "Ошибка синтаксиса JSON.",
         "revert_btn": "Восстановить",
-        "live_title": "Vesper Live Голос",
+        "live_title": "Quillo Live Голос",
         "live_subtitle": "Голосовой диалог в реальном времени через Gemini Live API.",
         "live_back_btn": "← Назад в чат",
-        "live_voice_lbl": "Голос Vesper",
+        "live_voice_lbl": "Голос Quillo",
         "live_autoplay_lbl": "Автовоспроизведение",
         "live_sync_lbl": "Сохранять в чат",
         "live_mic_lbl": "Нажмите на микрофон и говорите:",
@@ -5702,8 +5702,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "live_clear_btn": "Очистить",
         "live_empty_info": "Нажмите микрофон или напишите ниже.",
         "live_input_ph": "Или напишите сообщение для голосового ответа...",
-        "live_spinner": "Vesper слушает и отвечает...",
-        "live_orb_speaking": "Vesper говорит...",
+        "live_spinner": "Quillo слушает и отвечает...",
+        "live_orb_speaking": "Quillo говорит...",
         "live_orb_listening": "Обработка голоса...",
         "live_orb_ready": "Готов к разговору",
         "quick_key_lbl": "Введите ключ Gemini API:",
@@ -5720,7 +5720,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "persona_writer": "Редактор и стратег",
         "persona_tutor": "Технический ментор",
         "img_mode_toggle": "Создать / изменить изображение",
-        "img_gen_spinner": "Vesper создаёт изображение...",
+        "img_gen_spinner": "Quillo создаёт изображение...",
         "img_done_caption": "Сгенерированное изображение",
         "img_dl_btn": "Скачать PNG",
         "img_err_prefix": "Не удалось создать изображение:",
@@ -5814,7 +5814,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "analytics_recent": "Недавние запросы",
         "zip_summary_lbl": "ZIP-архив ({n} файлов)",
         "pl_tab_translate": "🌐 Переводчик",
-        "trans_desc": "Загрузите документ (.docx, .pdf, .md, .txt) или вставьте текст — Vesper переведёт с сохранением структуры.",
+        "trans_desc": "Загрузите документ (.docx, .pdf, .md, .txt) или вставьте текст — Quillo переведёт с сохранением структуры.",
         "trans_upload_lbl": "Документ для перевода (.docx, .pdf, .md, .txt)",
         "trans_text_lbl": "Или вставьте текст",
         "trans_target_lbl": "Целевой язык",
@@ -5836,7 +5836,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "todo_add_ph": "Добавить задачу...",
         "todo_clear_done": "Удалить выполненные",
         "pl_tab_audit": "📑 Аудит договоров",
-        "audit_doc_desc": "Загрузите договор или счёт — Vesper выделит суммы, сроки и риски в таблицу с экспортом в Excel.",
+        "audit_doc_desc": "Загрузите договор или счёт — Quillo выделит суммы, сроки и риски в таблицу с экспортом в Excel.",
         "audit_doc_up_lbl": "Договор или счёт (.pdf, .docx, .txt, фото)",
         "audit_doc_ta_lbl": "Или вставьте текст документа",
         "audit_doc_run_btn": "📑 Запустить аудит рисков",
@@ -5854,7 +5854,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "pl_cat_docs": "📊 Документы, Данные и Веб",
         "pl_cat_strategy": "🧠 Стратегия, Планы и Учёба",
         "pl_tab_slides": "🎞️ Презентации",
-        "slides_desc": "Введите тему или заметки — Vesper создаст презентацию с заметками спикера и экспортом .pptx.",
+        "slides_desc": "Введите тему или заметки — Quillo создаст презентацию с заметками спикера и экспортом .pptx.",
         "slides_topic_lbl": "Тема или исходный текст",
         "slides_count_lbl": "Количество слайдов",
         "slides_run_btn": "🎞️ Создать презентацию",
@@ -6029,7 +6029,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "vidgen_run": "🎥 Создать видео",
         "vidgen_dl": "⬇️ Скачать видео (.mp4)",
         "tut_open_btn": "🎓 Запустить туториал (20 карточек)",
-        "tut_badge": "Гид по Vesper",
+        "tut_badge": "Гид по Quillo",
         "tut_prev": "← Назад",
         "tut_next": "Далее →",
         "tut_finish": "✅ Завершить",
@@ -6056,7 +6056,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "zen_mode_btn": "🧘 Фокус",
         "pl_tab_timecapsule": "⏳ Капсула времени",
         "pl_tab_teleprompter": "🎬 Телесуфлёр",
-        "pl_tab_newspaper": "📰 Vesper Times",
+        "pl_tab_newspaper": "📰 Quillo Times",
         "pl_tab_fitness": "🏋️ Фитнес и Питание",
         "pl_tab_negotiation": "🎭 Переговоры",
         "pl_tab_floorplan": "🏠 SVG План",
@@ -6076,8 +6076,8 @@ I18N: Dict[str, Dict[str, str]] = {
         "diff_dl_html": "⬇️ Скачать Diff (.html)",
         "privacy_btn": "🛡️ Конфиденциальность",
         "privacy_title": "🛡️ Политика конфиденциальности",
-        "privacy_desc": "Как Vesper обрабатывает сообщения, файлы, голос и локальное хранилище браузера.",
-        "privacy_back_btn": "← Назад в Vesper",
+        "privacy_desc": "Как Quillo обрабатывает сообщения, файлы, голос и локальное хранилище браузера.",
+        "privacy_back_btn": "← Назад в Quillo",
         "offline_title": "Нет подключения к интернету",
         "offline_desc": "Ответы ИИ приостановлены до восстановления сети. Ваши локальные данные в безопасности.",
         "offline_retry": "🔄 Повторить",
@@ -6298,7 +6298,7 @@ def ensure_dynamic_locale_pack(lang_code: str, api_keys: List[str]) -> None:
     lang_name = get_language_name(lang_code)
     prompt = (
         f"Translate all values of this JSON object into {lang_name} (keep all JSON keys identical, "
-        f"keep placeholders like {{ws}}, {{saved}}, {{n}}, `[...]`, `.md`, `.json`, `Vesper`, `Live` intact). "
+        f"keep placeholders like {{ws}}, {{saved}}, {{n}}, `[...]`, `.md`, `.json`, `Quillo`, `Live` intact). "
         f"Return ONLY valid JSON:\n{json.dumps(src_pack, ensure_ascii=False)}"
     )
     for key in api_keys[:2]:
@@ -6598,7 +6598,7 @@ def get_active_workspace_id() -> str:
 
 
 def _get_vesper_db_path() -> str:
-    """Nájde najspoľahlivejší zapisovateľný priečinok pre SQLite databázu Vespera."""
+    """Nájde najspoľahlivejší zapisovateľný priečinok pre SQLite databázu Quilla."""
     global _VESPER_DB_PATH_CACHE
     if _VESPER_DB_PATH_CACHE:
         return _VESPER_DB_PATH_CACHE
@@ -7908,6 +7908,17 @@ def open_home_on_start() -> None:
 open_home_on_start()
 
 
+def _logout_and_forget() -> None:
+    """Pred odhlasenim zmaze chaty uctu z relacie a z adresy (v databaze ostanu)."""
+    try:
+        st.query_params.clear()
+    except Exception:
+        pass
+    for key in list(st.session_state.keys()):
+        del st.session_state[key]
+    st.logout()
+
+
 def account_sidebar() -> None:
     """Prihlasenie cez Auth0 (Google, Microsoft, Apple, GitHub). Bez [auth] v Secrets sa nezobrazi."""
     try:
@@ -7918,7 +7929,7 @@ def account_sidebar() -> None:
     with st.sidebar:
         if getattr(st.user, "is_logged_in", False):
             st.caption(f"👤 {st.user.get('email') or st.user.get('name') or 'Prihlásený'}")
-            st.button("Odhlásiť", on_click=st.logout, key="account_logout")
+            st.button("Odhlásiť", on_click=_logout_and_forget, key="account_logout")
         else:
             st.button("Prihlásiť sa", on_click=st.login, key="account_login")
 
@@ -8211,14 +8222,14 @@ def build_brand_kit_context() -> str:
 def export_thread_markdown(thread: Dict[str, Any]) -> str:
     """Vytvorí čistý Markdown export kompletnej konverzácie."""
     lines = [
-        f"# {thread.get('title', 'Vesper Rozhovor')}",
+        f"# {thread.get('title', 'Quillo Rozhovor')}",
         f"Režim: {thread.get('persona', 'general')} | Dátum: {datetime.fromtimestamp(thread.get('created_at', time.time())).strftime('%Y-%m-%d %H:%M')}",
         "",
         "---",
         "",
     ]
     for msg in thread.get("messages", []):
-        speaker = "## Používateľ" if msg.get("role") == "user" else "## Vesper"
+        speaker = "## Používateľ" if msg.get("role") == "user" else "## Quillo"
         lines.append(speaker)
         lines.append("")
         lines.append(msg.get("content", ""))
@@ -8257,16 +8268,16 @@ def _sanitize_xml_text(text: str) -> str:
 
 def export_thread_docx(thread: Dict[str, Any]) -> bytes:
     """Exportuje konverzáciu do Word dokumentu (.docx) s plnou podporou UTF-8 diakritiky."""
-    title = _sanitize_xml_text(thread.get("title", "Vesper")) or "Vesper"
+    title = _sanitize_xml_text(thread.get("title", "Quillo")) or "Quillo"
     created_str = datetime.fromtimestamp(thread.get("created_at", time.time())).strftime("%Y-%m-%d %H:%M")
 
     if HAS_DOCX and _py_docx is not None:
         try:
             doc = _py_docx.Document()
             doc.add_heading(title, level=1)
-            doc.add_paragraph(f"Vesper | {created_str}")
+            doc.add_paragraph(f"Quillo | {created_str}")
             for msg in thread.get("messages", []):
-                speaker = "User" if msg.get("role") == "user" else "Vesper"
+                speaker = "User" if msg.get("role") == "user" else "Quillo"
                 doc.add_heading(speaker, level=2)
                 body = _sanitize_xml_text(_strip_markdown_for_doc(msg.get("content", "")))
                 for para in body.split("\n\n"):
@@ -8281,10 +8292,10 @@ def export_thread_docx(thread: Dict[str, Any]) -> bytes:
     # Čistý OpenXML .docx záložný generátor (funguje bez externých knižníc)
     para_xml_parts: List[str] = [
         f'<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>{xml_escape(title)}</w:t></w:r></w:p>',
-        f'<w:p><w:r><w:t>Vesper · {xml_escape(created_str)}</w:t></w:r></w:p>',
+        f'<w:p><w:r><w:t>Quillo · {xml_escape(created_str)}</w:t></w:r></w:p>',
     ]
     for msg in thread.get("messages", []):
-        speaker = "User" if msg.get("role") == "user" else "Vesper"
+        speaker = "User" if msg.get("role") == "user" else "Quillo"
         para_xml_parts.append(
             f'<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>{xml_escape(speaker)}</w:t></w:r></w:p>'
         )
@@ -8352,7 +8363,7 @@ def _pdf_safe_multicell(pdf: Any, line_h: float, text: str) -> None:
 
 def export_thread_pdf(thread: Dict[str, Any]) -> bytes:
     """Exportuje konverzáciu do PDF dokumentu (.pdf)."""
-    title = str(thread.get("title", "Vesper")) or "Vesper"
+    title = str(thread.get("title", "Quillo")) or "Quillo"
     created_str = datetime.fromtimestamp(thread.get("created_at", time.time())).strftime("%Y-%m-%d %H:%M")
 
     if HAS_FPDF and _FPDF_CLS is not None:
@@ -8377,10 +8388,10 @@ def export_thread_pdf(thread: Dict[str, Any]) -> bytes:
                 pdf.set_font("VesperSans", size=16)
                 _pdf_safe_multicell(pdf, 9, title)
                 pdf.set_font("VesperSans", size=9)
-                _pdf_safe_multicell(pdf, 6, f"Vesper | {created_str}")
+                _pdf_safe_multicell(pdf, 6, f"Quillo | {created_str}")
                 pdf.ln(3)
                 for msg in thread.get("messages", []):
-                    speaker = "User" if msg.get("role") == "user" else "Vesper"
+                    speaker = "User" if msg.get("role") == "user" else "Quillo"
                     pdf.set_font("VesperSans", size=11)
                     _pdf_safe_multicell(pdf, 7, f"[{speaker}]")
                     pdf.set_font("VesperSans", size=10)
@@ -8390,10 +8401,10 @@ def export_thread_pdf(thread: Dict[str, Any]) -> bytes:
                 pdf.set_font("Helvetica", "B", 16)
                 _pdf_safe_multicell(pdf, 9, _to_ascii_latin(title))
                 pdf.set_font("Helvetica", "", 9)
-                _pdf_safe_multicell(pdf, 6, f"Vesper | {created_str}")
+                _pdf_safe_multicell(pdf, 6, f"Quillo | {created_str}")
                 pdf.ln(3)
                 for msg in thread.get("messages", []):
-                    speaker = "User" if msg.get("role") == "user" else "Vesper"
+                    speaker = "User" if msg.get("role") == "user" else "Quillo"
                     pdf.set_font("Helvetica", "B", 11)
                     _pdf_safe_multicell(pdf, 7, speaker)
                     pdf.set_font("Helvetica", "", 10)
@@ -8404,9 +8415,9 @@ def export_thread_pdf(thread: Dict[str, Any]) -> bytes:
             pass
 
     # Čistý vstavaný PDF 1.4 záložný generátor
-    lines: List[str] = [_to_ascii_latin(title), _to_ascii_latin(f"Vesper | {created_str}"), ""]
+    lines: List[str] = [_to_ascii_latin(title), _to_ascii_latin(f"Quillo | {created_str}"), ""]
     for msg in thread.get("messages", []):
-        speaker = "User:" if msg.get("role") == "user" else "Vesper:"
+        speaker = "User:" if msg.get("role") == "user" else "Quillo:"
         lines.append(speaker)
         raw_txt = _to_ascii_latin(_strip_markdown_for_doc(msg.get("content", "")))
         for raw_line in raw_txt.splitlines():
@@ -8937,7 +8948,7 @@ def generate_vesper_video(
 
 def _build_html5_video_studio_player(scene_spec: Dict[str, Any], aspect_ratio: str = "16:9") -> str:
     """Vytvorí plynulý 60fps HTML5 Canvas video prehrávač s časovou osou a exportom do .webm."""
-    title = html_lib.escape(str(scene_spec.get("title") or "Vesper Motion Studio"))
+    title = html_lib.escape(str(scene_spec.get("title") or "Quillo Motion Studio"))
     bg_hex = "#" + _norm_hex_no_hash(str(scene_spec.get("bg_hex") or "#090D16"), "090D16")
     accent_hex = "#" + _norm_hex_no_hash(str(scene_spec.get("accent_hex") or "#14B8A6"), "14B8A6")
     sec_hex = "#" + _norm_hex_no_hash(str(scene_spec.get("secondary_hex") or "#6366F1"), "6366F1")
@@ -8956,7 +8967,7 @@ def _build_html5_video_studio_player(scene_spec: Dict[str, Any], aspect_ratio: s
         )
     if not clean_scenes:
         clean_scenes = [
-            {"headline": str(scene_spec.get("title") or "Vesper Motion"), "caption": "Cinematic Storyboard", "motif": "orbit", "duration_s": 3.5},
+            {"headline": str(scene_spec.get("title") or "Quillo Motion"), "caption": "Cinematic Storyboard", "motif": "orbit", "duration_s": 3.5},
             {"headline": "Dynamic Visual Flow", "caption": "Generated in HTML5 Canvas Studio", "motif": "waves", "duration_s": 3.5},
         ]
 
@@ -9191,7 +9202,7 @@ def generate_vesper_animated_video_html(
             "secondary_hex": "#6366F1",
             "scenes": [
                 {"headline": clean_prompt[:55], "caption": res["text"][:130], "motif": "orbit", "duration_s": scene_dur},
-                {"headline": "Vesper Motion Studio", "caption": "Interactive Animated Sequence", "motif": "waves", "duration_s": scene_dur},
+                {"headline": "Quillo Motion Studio", "caption": "Interactive Animated Sequence", "motif": "waves", "duration_s": scene_dur},
             ],
         }
     html_code = _build_html5_video_studio_player(parsed, aspect_ratio=aspect_ratio)
@@ -9370,7 +9381,7 @@ def restore_workspace_from_json(raw_json: str) -> Tuple[bool, str]:
     try:
         data = json.loads(raw_json)
         if not isinstance(data, dict) or "threads" not in data:
-            return False, "Neplatný formát zálohy Vesper."
+            return False, "Neplatný formát zálohy Quillo."
 
         if isinstance(data.get("prefs"), dict):
             merged_p = _default_prefs()
@@ -9435,6 +9446,8 @@ def sync_browser_vault(locale: str) -> None:
             st.info(t["bv_restored_toast"])
 
     ws_id = get_active_workspace_id()
+    if str(st.session_state.get("vesper_workspace_id", "")).startswith("u_"):
+        return  # chaty uctu sa do prehliadaca nekopiruju, ostavaju len v databaze
     prefs = st.session_state.get("vesper_prefs", {})
     sync_enabled = bool(prefs.get("browser_vault_sync", True))
     boot_token = str(st.session_state.get("vesper_boot_token") or "v1")
@@ -9871,7 +9884,7 @@ def _extract_document_text_for_tool(up_file: Any) -> str:
 def _markdown_to_docx_bytes(title: str, content_md: str) -> bytes:
     """Vytvorí čistý Word (.docx) súbor z preloženého Markdown textu."""
     pseudo_thread = {
-        "title": title or "Vesper Document",
+        "title": title or "Quillo Document",
         "created_at": time.time(),
         "messages": [{"role": "assistant", "content": content_md, "timestamp": time.time()}],
     }
@@ -9881,7 +9894,7 @@ def _markdown_to_docx_bytes(title: str, content_md: str) -> bytes:
 def _markdown_to_pdf_bytes(title: str, content_md: str) -> bytes:
     """Vytvorí čistý PDF dokument z Markdown textu."""
     pseudo_thread = {
-        "title": title or "Vesper Document",
+        "title": title or "Quillo Document",
         "created_at": time.time(),
         "messages": [{"role": "assistant", "content": content_md, "timestamp": time.time()}],
     }
@@ -10080,7 +10093,7 @@ def _export_slides_pptx_bytes(
     """Vygeneruje plne validný 16:9 PowerPoint (.pptx) balík vrátane poznámok pre rečníka."""
     prim = _norm_hex_no_hash(primary_hex, "1E293B")
     acc = _norm_hex_no_hash(accent_hex, "F59E0B")
-    safe_slides = slides[:20] if slides else [{"title": deck_title or "Vesper", "bullets": ["Summary"], "notes": ""}]
+    safe_slides = slides[:20] if slides else [{"title": deck_title or "Quillo", "bullets": ["Summary"], "notes": ""}]
 
     content_types_entries = [
         '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>',
@@ -10100,7 +10113,7 @@ def _export_slides_pptx_bytes(
     theme_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="VesperTheme">'
-        '<a:themeElements><a:clrScheme name="Vesper">'
+        '<a:themeElements><a:clrScheme name="Quillo">'
         '<a:dk1><a:srgbClr val="0F172A"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>'
         f'<a:dk2><a:srgbClr val="{prim}"/></a:dk2><a:lt2><a:srgbClr val="F8FAFC"/></a:lt2>'
         f'<a:accent1><a:srgbClr val="{acc}"/></a:accent1><a:accent2><a:srgbClr val="3B82F6"/></a:accent2>'
@@ -10219,7 +10232,7 @@ def _export_slides_pptx_bytes(
                 '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>'
                 '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1100">'
                 '<a:solidFill><a:srgbClr val="64748B"/></a:solidFill></a:rPr>'
-                f'<a:t>{xml_escape(_sanitize_xml_text(deck_title or "Vesper"))} · {idx}/{len(safe_slides)}</a:t>'
+                f'<a:t>{xml_escape(_sanitize_xml_text(deck_title or "Quillo"))} · {idx}/{len(safe_slides)}</a:t>'
                 '</a:r></a:p></p:txBody></p:sp>'
                 '</p:spTree></p:cSld></p:sld>'
             )
@@ -10333,7 +10346,7 @@ def _build_slides_preview_html(
     prim = "#" + _norm_hex_no_hash(primary_hex, "1E293B")
     acc = "#" + _norm_hex_no_hash(accent_hex, "F59E0B")
     cards_js = json.dumps(slides[:20], ensure_ascii=False)
-    safe_title = html_lib.escape(deck_title or "Vesper Deck")
+    safe_title = html_lib.escape(deck_title or "Quillo Deck")
     safe_notes = html_lib.escape(notes_lbl)
     return f"""
     <!doctype html><html><head><meta charset="utf-8"><style>
@@ -10563,7 +10576,7 @@ def _build_ics_calendar_bytes(
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Vesper Workspace//Project Planner//EN",
+        "PRODID:-//Quillo Workspace//Project Planner//EN",
         "CALSCALE:GREGORIAN",
     ]
     safe_milestones = milestones or [{"title": f"{project_title} Kickoff", "offset_days": 0, "duration_days": 1, "description": ""}]
@@ -11011,13 +11024,13 @@ def _export_thread_html_snapshot(thread: Dict[str, Any], brand_kit: Optional[Dic
     bk = brand_kit if isinstance(brand_kit, dict) and brand_kit.get("enabled") else {}
     prim = "#" + _norm_hex_no_hash(str(bk.get("primary") or "#1E293B"), "1E293B")
     acc = "#" + _norm_hex_no_hash(str(bk.get("accent") or "#2563EB"), "2563EB")
-    title = html_lib.escape(str(thread.get("title") or "Vesper Snapshot"))
+    title = html_lib.escape(str(thread.get("title") or "Quillo Snapshot"))
     ts_str = datetime.fromtimestamp(float(thread.get("updated_at") or time.time())).strftime("%Y-%m-%d %H:%M")
 
     msg_blocks: List[str] = []
     for idx, m in enumerate(thread.get("messages", []), start=1):
         role = m.get("role", "assistant")
-        speaker = "User" if role == "user" else html_lib.escape(str(bk.get("name") or "Vesper"))
+        speaker = "User" if role == "user" else html_lib.escape(str(bk.get("name") or "Quillo"))
         cls = "msg-user" if role == "user" else "msg-bot"
         _, body = split_thought_and_answer(str(m.get("content") or ""))
         esc_body = html_lib.escape(body or str(m.get("content") or "")).replace("\n", "<br>")
@@ -11029,7 +11042,7 @@ def _export_thread_html_snapshot(thread: Dict[str, Any], brand_kit: Optional[Dic
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} — Vesper Snapshot</title>
+<title>{title} — Quillo Snapshot</title>
 <style>
   :root {{ --bg:#0B0D10; --fg:#F3F4F6; --card:#14171D; --border:#262B35; --muted:#9CA3AF; --prim:{prim}; --acc:{acc}; }}
   body.light {{ --bg:#F8FAFC; --fg:#0F172A; --card:#FFFFFF; --border:#E2E8F0; --muted:#475569; }}
@@ -11071,7 +11084,7 @@ function filterMsgs(v) {{
 
 def _build_feedback_mailto_url(category: str, subject: str, message: str, reply_email: str, diag_text: str) -> str:
     """Vytvorí bezpečný mailto: odkaz predvyplnený na tomasgrno1@outlook.com."""
-    full_subj = f"[Vesper {category}] {subject or 'Feedback'}"
+    full_subj = f"[Quillo {category}] {subject or 'Feedback'}"
     parts = [message.strip()]
     if reply_email.strip():
         parts.append(f"\nReply-to: {reply_email.strip()}")
@@ -11086,7 +11099,7 @@ def _build_feedback_mailto_url(category: str, subject: str, message: str, reply_
 
 def _send_feedback_email(category: str, subject: str, message: str, reply_email: str = "", diag_text: str = "") -> Dict[str, Any]:
     """Odošle spätnú väzbu na tomasgrno1@outlook.com cez voliteľný SMTP / Web3Forms ak je v secrets, inak bezpečne vráti mailto fallback."""
-    full_subj = f"[Vesper {category}] {subject or 'Feedback'}"
+    full_subj = f"[Quillo {category}] {subject or 'Feedback'}"
     body_text = (
         f"Category: {category}\n"
         f"From: {reply_email or 'anonymous'}\n\n"
@@ -11134,7 +11147,7 @@ def _send_feedback_email(category: str, subject: str, message: str, reply_email:
                 {
                     "access_key": w3_key,
                     "subject": full_subj,
-                    "from_name": "Vesper User",
+                    "from_name": "Quillo User",
                     "email": reply_email.strip() or FEEDBACK_TARGET_EMAIL,
                     "message": body_text,
                 }
@@ -11243,7 +11256,7 @@ def _generate_podcast_audio_wav(
     return _concat_wav_segments(segments)
 
 
-def _export_artifact_zip_bytes(code_text: str, lang: str = "html", title: str = "Vesper Web App") -> bytes:
+def _export_artifact_zip_bytes(code_text: str, lang: str = "html", title: str = "Quillo Web App") -> bytes:
     """Zabalí vygenerovaný artefakt (HTML/SVG/kód) ako samostatný projekt do .zip archívu."""
     buf = io.BytesIO()
     clean_lang = (lang or "html").lower()
@@ -11260,7 +11273,7 @@ def _export_artifact_zip_bytes(code_text: str, lang: str = "html", title: str = 
         else:
             ext = file_extension_for_lang(clean_lang)
             zf.writestr(f"main.{ext}", code_text.encode("utf-8"))
-        zf.writestr("README.md", f"# {title}\n\nExported from Vesper Artifact Studio.\n".encode("utf-8"))
+        zf.writestr("README.md", f"# {title}\n\nExported from Quillo Artifact Studio.\n".encode("utf-8"))
     return buf.getvalue()
 
 
@@ -11963,7 +11976,7 @@ def robust_stream_gemini(
                     if model_name != selected_model:
                         note = f"Model `{selected_model}` bol dočasne preskočený — odpoveď dodal záložný model `{model_name}`."
                     elif key_idx > 0:
-                        note = f"Primárny API kľúč dosiahol limit — Vesper automaticky prepol na kľúč #{key_idx + 1}."
+                        note = f"Primárny API kľúč dosiahol limit — Quillo automaticky prepol na kľúč #{key_idx + 1}."
 
                     if model_name in dead_models:
                         _clear_dead_model_ttl(model_name, dead_models)
@@ -12418,7 +12431,7 @@ def run_vesper_live_turn(
     text_prompt: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
-    Spustí jeden kompletný hlasový obrat v režime Vesper Live:
+    Spustí jeden kompletný hlasový obrat v režime Quillo Live:
       1. Primárne skúša skutočný Gemini Live WebSocket (gemini-3.8-live) s 16kHz PCM vstupom a 24kHz audio výstupom.
       2. Ak nie je Live model na danom API kľúči dostupný, plynule prepne na rýchly multimodálny model + Gemini TTS.
     """
@@ -12433,12 +12446,12 @@ def run_vesper_live_turn(
         if item.get("user_text"):
             recent_ctx_lines.append(f"Používateľ: {item['user_text']}")
         if item.get("assistant_text"):
-            recent_ctx_lines.append(f"Vesper: {item['assistant_text']}")
+            recent_ctx_lines.append(f"Quillo: {item['assistant_text']}")
     recent_ctx = "\n".join(recent_ctx_lines)
 
     target_lang_name = get_language_name(locale)
     live_sys = (
-        "Voláš sa Vesper a si v živom hlasovom režime (Vesper Live). "
+        "Voláš sa Quillo a si v živom hlasovom režime (Quillo Live). "
         "Odpovedaj prirodzene, svižne, priateľsky a konverzačne ako v živom rozhovore — krátko a jasne (zvyčajne 1 až 4 vety bez dlhých zoznamov alebo Markdown znakov, pokiaľ používateľ nežiada podrobné vysvetlenie). "
         f"POVINNÝ JAZYK: Odpovedaj VÝHRADNE v jazyku používateľa (aktuálne zistený jazyk: {target_lang_name}, kód: {locale}). Ak používateľ hovorí alebo píše v inom jazyku, okamžite prejdi do jeho jazyka."
     )
@@ -12548,7 +12561,7 @@ def run_vesper_live_turn(
 
     return {
         "ok": False,
-        "error": "\n".join(f"- {e}" for e in errors[:5]) or "Nepodarilo sa spustiť Vesper Live.",
+        "error": "\n".join(f"- {e}" for e in errors[:5]) or "Nepodarilo sa spustiť Quillo Live.",
     }
 
 
@@ -13610,13 +13623,13 @@ def render_sidebar(locale: str) -> Optional[Any]:
     current_thread = threads.get(active_id)
 
     with st.sidebar:
-        # Logo a názov Vesper
+        # Logo a názov Quillo
         st.markdown(
             f"""
             <div style="display:flex; align-items:center; gap:10px; padding: 4px 0 12px 0;">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 2.5L20.5 7.5V16.5L12 21.5L3.5 16.5V7.5L12 2.5Z" stroke="var(--v-accent-text)" stroke-width="1.8"/>
-                    <path d="M8.5 9.25L12 16L15.5 9.25" stroke="var(--v-accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 8.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6M13.6 13.6L16.2 16.2" stroke="var(--v-accent-text)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
                 <div>
                     <div class="vesper-display" style="font-size:1.25rem; font-weight:700; line-height:1.1;">{APP_NAME}</div>
@@ -13915,7 +13928,7 @@ def _render_pl_tab_slides(t: Dict[str, str], locale: str) -> None:
                 parsed = _parse_json_from_llm(res.get("text", ""))
                 if isinstance(parsed, dict) and isinstance(parsed.get("slides"), list) and parsed["slides"]:
                     st.session_state["vesper_slides_deck"] = {
-                        "title": str(parsed.get("deck_title") or "Vesper Deck"),
+                        "title": str(parsed.get("deck_title") or "Quillo Deck"),
                         "slides": parsed["slides"][:16],
                         "primary": prim_hex,
                         "accent": acc_hex,
@@ -13935,7 +13948,7 @@ def _render_pl_tab_slides(t: Dict[str, str], locale: str) -> None:
     if isinstance(deck, dict) and deck.get("slides"):
         components.html(
             _build_slides_preview_html(
-                deck.get("title", "Vesper"),
+                deck.get("title", "Quillo"),
                 deck["slides"],
                 primary_hex=deck.get("primary", "#1E293B"),
                 accent_hex=deck.get("accent", "#F59E0B"),
@@ -13944,7 +13957,7 @@ def _render_pl_tab_slides(t: Dict[str, str], locale: str) -> None:
             height=410,
         )
         pptx_data = _export_slides_pptx_bytes(
-            deck.get("title", "Vesper"),
+            deck.get("title", "Quillo"),
             deck["slides"],
             primary_hex=deck.get("primary", "#1E293B"),
             accent_hex=deck.get("accent", "#F59E0B"),
@@ -14381,7 +14394,7 @@ def _render_pl_tab_planner(t: Dict[str, str], locale: str) -> None:
         except Exception:
             s_date_obj = datetime.now().date()
         ics_bytes = _build_ics_calendar_bytes(
-            str(plan_res.get("project_title") or "Vesper Project"),
+            str(plan_res.get("project_title") or "Quillo Project"),
             s_date_obj,
             plan_res["milestones"],
         )
@@ -15054,7 +15067,7 @@ def generate_vcard_card_svg(
         f'<rect width="850" height="500" rx="24" fill="url(#vbg)"/>'
         f'<rect x="0" y="0" width="12" height="500" fill="{acc}"/>'
         f'<circle cx="780" cy="60" r="140" fill="{acc}" fill-opacity="0.08"/>'
-        f'<text x="58" y="88" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="{acc}">{xml_escape((company or "VESPER STUDIO").upper()[:36])}</text>'
+        f'<text x="58" y="88" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700" letter-spacing="2.5" fill="{acc}">{xml_escape((company or "QUILLO STUDIO").upper()[:36])}</text>'
         f'<text x="58" y="168" font-family="Inter,Arial,sans-serif" font-size="40" font-weight="800" fill="#F8FAFC">{xml_escape((name or "Alex Novák")[:28])}</text>'
         f'<text x="58" y="210" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="500" fill="#CBD5E1">{xml_escape((role or "Product Architect")[:40])}</text>'
         f'<line x1="58" y1="252" x2="430" y2="252" stroke="{acc}" stroke-opacity="0.45" stroke-width="2"/>'
@@ -15948,14 +15961,14 @@ def _render_pl_tab_podcast(t: Dict[str, str], locale: str) -> None:
                 if turns:
                     va, vb = [v.strip() for v in pod_voice_a.split("+")]
                     wav_bytes = _generate_podcast_audio_wav(keys, turns, voice_a=va, voice_b=vb)
-                    st.session_state["vesper_podcast_out"] = {"title": parsed.get("title", "Vesper Podcast"), "turns": turns, "wav": wav_bytes}
+                    st.session_state["vesper_podcast_out"] = {"title": parsed.get("title", "Quillo Podcast"), "turns": turns, "wav": wav_bytes}
                 else:
-                    st.session_state["vesper_podcast_out"] = {"title": "Vesper Podcast", "turns": [{"speaker": "Host", "text": res["text"]}], "wav": None}
+                    st.session_state["vesper_podcast_out"] = {"title": "Quillo Podcast", "turns": [{"speaker": "Host", "text": res["text"]}], "wav": None}
             else:
                 st.error(res.get("error", "Error"))
     pod_out = st.session_state.get("vesper_podcast_out")
     if isinstance(pod_out, dict):
-        st.markdown(f"### 🎙️ {pod_out.get('title', 'Vesper Podcast')}")
+        st.markdown(f"### 🎙️ {pod_out.get('title', 'Quillo Podcast')}")
         if pod_out.get("wav"):
             st.audio(pod_out["wav"], format="audio/wav")
             st.download_button("⬇️ Stiahnuť Podcast (.wav)", data=pod_out["wav"], file_name="vesper_podcast.wav", mime="audio/wav", use_container_width=True, key="dl_pod_wav")
@@ -15966,7 +15979,7 @@ def _render_pl_tab_podcast(t: Dict[str, str], locale: str) -> None:
 
 
 def _render_pl_tab_scam(t: Dict[str, str], locale: str) -> None:
-    st.caption("Vložte podozrivú SMS, e-mail, odkaz alebo nahrajte screenshot — Vesper vypočíta skóre rizika a odhalí triky.")
+    st.caption("Vložte podozrivú SMS, e-mail, odkaz alebo nahrajte screenshot — Quillo vypočíta skóre rizika a odhalí triky.")
     sc_img = st.file_uploader("Screenshot podozrivej správy (voliteľné)", type=["png", "jpg", "jpeg", "webp"], key="scam_img_up")
     sc_txt = st.text_area("Text SMS / e-mailu / URL adresy", height=130, key="scam_inp_ta")
     if st.button(t["scam_run"], type="primary", key="btn_scam_run") and (sc_txt.strip() or sc_img is not None):
@@ -16208,7 +16221,7 @@ def _render_pl_tab_tax2026(t: Dict[str, str], locale: str) -> None:
 
 
 def _render_pl_tab_academic(t: Dict[str, str], locale: str) -> None:
-    st.caption("Nahrajte diplomovku, štúdiu alebo PDF — Vesper cituje presné čísla strán [Page N] a pripraví bibliografiu (APA / ISO 690 / BibTeX).")
+    st.caption("Nahrajte diplomovku, štúdiu alebo PDF — Quillo cituje presné čísla strán [Page N] a pripraví bibliografiu (APA / ISO 690 / BibTeX).")
     ac_up = st.file_uploader("Akademické PDF", type=["pdf"], key="aca_pdf_up")
     if ac_up is not None:
         raw_ac = ac_up.getvalue()
@@ -16437,7 +16450,7 @@ def _render_pl_tab_vidgen(t: Dict[str, str], locale: str) -> None:
 
 
 def _render_pl_tab_clipsolve(t: Dict[str, str], locale: str) -> None:
-    st.caption("Vlož screenshot z Windows/Mac cez Ctrl+V, pretiahni ho alebo nahraj súbor — Vesper vyrieši rovnicu, opraví chybu v kóde či prepíše tabuľku.")
+    st.caption("Vlož screenshot z Windows/Mac cez Ctrl+V, pretiahni ho alebo nahraj súbor — Quillo vyrieši rovnicu, opraví chybu v kóde či prepíše tabuľku.")
     c_nonce = int(st.session_state.get("vesper_clip_bridge_nonce", 0))
     with st.container():
         st.markdown("<span class='vesper-clip-bridge-hook' style='display:none;'></span>", unsafe_allow_html=True)
@@ -16506,7 +16519,7 @@ def _render_pl_tab_clipsolve(t: Dict[str, str], locale: str) -> None:
                 else:
                     lang_name = get_language_name(locale)
                     prompt = (
-                        f"You are Vesper Vision Solver. Reply strictly in {lang_name} ({locale}).\n"
+                        f"You are Quillo Vision Solver. Reply strictly in {lang_name} ({locale}).\n"
                         f"Mode: {cs_mode}\n"
                         f"Extra instruction: {cs_q.strip() or 'Solve thoroughly, clearly structured with step-by-step reasoning and crisp final answer.'}"
                     )
@@ -16531,7 +16544,7 @@ def _render_pl_tab_clipsolve(t: Dict[str, str], locale: str) -> None:
 
 
 def _render_pl_tab_factcheck(t: Dict[str, str], locale: str) -> None:
-    st.caption("Vlož tvrdenie, správu zo sociálnej siete alebo odkaz na článok — Vesper rozbije jednotlivé fakty a overí ich cez Google Search.")
+    st.caption("Vlož tvrdenie, správu zo sociálnej siete alebo odkaz na článok — Quillo rozbije jednotlivé fakty a overí ich cez Google Search.")
     fc_inp = st.text_area("Tvrdenie, text správy alebo URL adresa na overenie", height=130, placeholder="Napr.: 'Od mája 2026 sa mení DPH na elektrinu na 5 %' alebo vlož URL článku...", key="fc_inp_ta")
     fc_c1, fc_c2 = st.columns([1.6, 1.0])
     with fc_c1:
@@ -16644,7 +16657,7 @@ def _render_pl_tab_cvstudio(t: Dict[str, str], locale: str) -> None:
 
 
 def _render_pl_tab_fridge(t: Dict[str, str], locale: str) -> None:
-    st.caption("Odfoť otvorenú chladničku alebo napíš suroviny — Vesper navrhne rýchle recepty s makrami a chýbajúce veci roztriedi do nákupného zoznamu.")
+    st.caption("Odfoť otvorenú chladničku alebo napíš suroviny — Quillo navrhne rýchle recepty s makrami a chýbajúce veci roztriedi do nákupného zoznamu.")
     fr_img = st.file_uploader("Fotka chladničky / surovín (voliteľné)", type=["png", "jpg", "jpeg", "webp"], key="fridge_img_up")
     fr_txt = st.text_area("Alebo vypíš suroviny doma", height=95, placeholder="3 vajcia, cuketa, kuracie prsia, ryža, mozzarella, cesnak...", key="fridge_txt_ta")
     fr1, fr2, fr3 = st.columns([1.4, 1.0, 0.8])
@@ -16681,7 +16694,7 @@ def _render_pl_tab_fridge(t: Dict[str, str], locale: str) -> None:
 
 
 def _render_pl_tab_autohome(t: Dict[str, str], locale: str) -> None:
-    st.caption("Odfoť kontrolku na palubovke auta, chybový kód na práčke či problém v byte — Vesper určí závažnosť, príčinu a odhad ceny opravy.")
+    st.caption("Odfoť kontrolku na palubovke auta, chybový kód na práčke či problém v byte — Quillo určí závažnosť, príčinu a odhad ceny opravy.")
     ah_cat = st.selectbox("Oblasť problému", options=["🚗 Auto & Palubná doska", "🧺 Spotrebič (práčka, umývačka, kotol)", "🔧 Domácnosť (elektro, voda, stena)"], key="ah_cat_sel")
     ah_img = st.file_uploader("Fotka kontrolky, displeja s chybou alebo závady (voliteľné)", type=["png", "jpg", "jpeg", "webp"], key="ah_img_up")
     ah_sym = st.text_area("Popíš príznak, značku/model alebo chybový kód", height=105, placeholder="Škoda Octavia 2.0 TDI — svieti oranžová kontrolka motora a auto stratilo ťah... / Práčka Bosch chyba E18", key="ah_sym_ta")
@@ -16768,7 +16781,7 @@ def _render_pl_tab_qrstudio(t: Dict[str, str], locale: str) -> None:
     elif qr_kind == "Wi-Fi Prihlásenie":
         w1, w2, w3 = st.columns(3)
         with w1:
-            w_ssid = st.text_input("Názov siete (SSID)", value="Vesper_Office", key="qr_wifi_ssid")
+            w_ssid = st.text_input("Názov siete (SSID)", value="Quillo_Office", key="qr_wifi_ssid")
         with w2:
             w_pass = st.text_input("Heslo Wi-Fi", type="password", value="tajneheslo", key="qr_wifi_pass")
         with w3:
@@ -16781,7 +16794,7 @@ def _render_pl_tab_qrstudio(t: Dict[str, str], locale: str) -> None:
         with vc1:
             v_name = st.text_input("Meno a priezvisko", value=st.session_state.vesper_prefs.get("user_name") or "Alex Novák", key="qr_vc_name")
             v_role = st.text_input("Pozícia / Rola", value=st.session_state.vesper_prefs.get("user_role") or "Product Architect", key="qr_vc_role")
-            v_comp = st.text_input("Firma", value=str(bk.get("name") or "Vesper Studio"), key="qr_vc_comp")
+            v_comp = st.text_input("Firma", value=str(bk.get("name") or "Quillo Studio"), key="qr_vc_comp")
         with vc2:
             v_mail = st.text_input("E-mail", value="alex@vesper.studio", key="qr_vc_mail")
             v_tel = st.text_input("Telefón", value="+421 900 123 456", key="qr_vc_tel")
@@ -17400,7 +17413,7 @@ def _render_pl_tab_newspaper(t: Dict[str, str], locale: str) -> None:
     with np1:
         np_topics = st.text_input("Rubriky & témy dnešného vydania", value="Umelá inteligencia a tech, Ekonomika a trhy v EÚ, Slovensko, Veda a vesmír", key="np_topics_inp")
     with np2:
-        np_name = st.text_input("Názov novín", value="THE VESPER TIMES", key="np_name_inp")
+        np_name = st.text_input("Názov novín", value="THE QUILLO TIMES", key="np_name_inp")
 
     if st.button("📰 Vytlačiť dnešné vydanie novín (Live Web)", type="primary", key="btn_np_gen") and np_topics.strip():
         keys = get_all_gemini_api_keys()
@@ -17421,7 +17434,7 @@ def _render_pl_tab_newspaper(t: Dict[str, str], locale: str) -> None:
                 st.session_state["vesper_newspaper_data"] = {
                     "parsed": parsed if isinstance(parsed, dict) else None,
                     "raw": res["text"],
-                    "title": np_name.strip() or "THE VESPER TIMES",
+                    "title": np_name.strip() or "THE QUILLO TIMES",
                     "sources": res.get("sources") or [],
                 }
                 record_model_usage(res.get("model", DEFAULT_MODEL), res.get("latency_sec", 0.5), mode="newspaper")
@@ -17514,7 +17527,7 @@ def _render_pl_tab_thumbnail(t: Dict[str, str], locale: str) -> None:
     bg_img_tag = f"<image href='{bg_uri}' x='0' y='0' width='{w_svg}' height='{h_svg}' preserveAspectRatio='xMidYMid slice' opacity='0.58'/>" if bg_uri else ""
     words = th_title.strip().split()
     mid = max(1, (len(words) + 1) // 2)
-    line1 = html_lib.escape(" ".join(words[:mid]) or "Vesper Studio")
+    line1 = html_lib.escape(" ".join(words[:mid]) or "Quillo Studio")
     line2 = html_lib.escape(" ".join(words[mid:]))
     fs_big = 78 if w_svg >= 1000 else 58
     svg_out = f"""<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w_svg} {h_svg}' style='width:100%;max-height:360px;border-radius:14px;'>
@@ -17734,7 +17747,7 @@ def _split_text_into_chapters(raw_text: str, chunk_chars: int = 1800) -> List[Di
 
 
 def _render_pl_tab_audiobook(t: Dict[str, str], locale: str) -> None:
-    st.caption("Nahraj PDF, Word alebo dlhý článok — Vesper ho rozdelí na kapitoly a prečíta nahlas v prehrávači kapitol alebo vytvorí prémiový .wav hlas.")
+    st.caption("Nahraj PDF, Word alebo dlhý článok — Quillo ho rozdelí na kapitoly a prečíta nahlas v prehrávači kapitol alebo vytvorí prémiový .wav hlas.")
     ab_up = st.file_uploader("Nahrať knihu, PDF alebo článok (.pdf, .docx, .txt, .md)", type=["pdf", "docx", "txt", "md"], key="ab_file_up")
     if ab_up is not None:
         raw_b = ab_up.getvalue()
@@ -18023,7 +18036,7 @@ def _render_pl_tab_devtools(t: Dict[str, str], locale: str) -> None:
     t_json, t_reg, t_curl = st.tabs(["{} JSON Formát & Strom", "🔎 Regex Tester", "🌐 cURL → Python / JS"])
 
     with t_json:
-        j_raw = st.text_area("Vlož JSON na overenie a sformátovanie", height=160, value='{"project":"Vesper","version":2,"features":["Command Palette","Audiobook","Branch Tree"],"active":true}', key="dt_json_ta")
+        j_raw = st.text_area("Vlož JSON na overenie a sformátovanie", height=160, value='{"project":"Quillo","version":2,"features":["Command Palette","Audiobook","Branch Tree"],"active":true}', key="dt_json_ta")
         try:
             parsed_j = json.loads(j_raw)
             pretty_j = json.dumps(parsed_j, ensure_ascii=False, indent=2)
@@ -18069,7 +18082,7 @@ def _render_pl_tab_devtools(t: Dict[str, str], locale: str) -> None:
                 st.error(f"Neplatný Regex: {r_err}")
 
     with t_curl:
-        curl_in = st.text_area("Vlož cURL príkaz", height=110, value='curl -X POST https://api.example.com/v1/items -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d \'{"name":"Vesper","qty":3}\'', key="dt_curl_ta")
+        curl_in = st.text_area("Vlož cURL príkaz", height=110, value='curl -X POST https://api.example.com/v1/items -H "Authorization: Bearer TOKEN" -H "Content-Type: application/json" -d \'{"name":"Quillo","qty":3}\'', key="dt_curl_ta")
         url_m = re.search(r"(https?://[^\s'\"]+)", curl_in)
         meth_m = re.search(r"-X\s+([A-Z]+)", curl_in)
         hdrs = re.findall(r"-H\s+['\"]([^'\"]+)['\"]", curl_in)
@@ -18258,7 +18271,7 @@ def _render_pl_tab_emailsig(t: Dict[str, str], locale: str) -> None:
         es_name = st.text_input("Meno a titul", value=st.session_state.vesper_prefs.get("user_name") or "Alex Novák", key="es_name")
         es_role = st.text_input("Pozícia", value=st.session_state.vesper_prefs.get("user_role") or "Product Architect", key="es_role")
     with e2:
-        es_comp = st.text_input("Firma / Štúdio", value=str(bk.get("name") or "Vesper Studio s.r.o."), key="es_comp")
+        es_comp = st.text_input("Firma / Štúdio", value=str(bk.get("name") or "Quillo Studio s.r.o."), key="es_comp")
         es_mail = st.text_input("E-mail", value="alex@vesper.studio", key="es_mail")
     with e3:
         es_tel = st.text_input("Telefón", value="+421 900 123 456", key="es_tel")
@@ -18948,7 +18961,7 @@ def render_prompt_library_view(locale: str) -> None:
             with tr_dl2:
                 st.download_button(
                     label=t["trans_dl_docx"],
-                    data=_markdown_to_docx_bytes(f"Vesper ({dl_tgt})", res_tr_md),
+                    data=_markdown_to_docx_bytes(f"Quillo ({dl_tgt})", res_tr_md),
                     file_name=f"vesper_translation_{dl_tgt}.docx",
                     mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     use_container_width=True,
@@ -19042,7 +19055,7 @@ def render_prompt_library_view(locale: str) -> None:
             res_au_md = st.session_state["vesper_doc_audit_result"]
             st.markdown(res_au_md)
             au_vthread = {
-                "title": "Vesper Contract Audit",
+                "title": "Quillo Contract Audit",
                 "messages": [{"role": "assistant", "content": res_au_md, "timestamp": time.time()}],
             }
             au_dl1, au_dl2 = st.columns(2)
@@ -19548,7 +19561,7 @@ def render_memory_and_data_view(locale: str) -> None:
                 st.markdown(
                     f"""
                     <div class="vesper-card" style="margin-bottom:8px;">
-                        <div style="font-size:0.86rem; font-weight:700;">★ {html_lib.escape(str(bm.get('thread_title', 'Vesper')))} <span class="font-mono" style="font-size:0.74rem; color:var(--v-accent-text);">· {get_persona_label(str(bm.get('persona', 'general')), locale)}</span></div>
+                        <div style="font-size:0.86rem; font-weight:700;">★ {html_lib.escape(str(bm.get('thread_title', 'Quillo')))} <span class="font-mono" style="font-size:0.74rem; color:var(--v-accent-text);">· {get_persona_label(str(bm.get('persona', 'general')), locale)}</span></div>
                         <div style="font-size:0.82rem; color:var(--v-text-sec); margin-top:4px; line-height:1.45;">{html_lib.escape(str(bm.get('snippet', ''))[:320])}</div>
                     </div>
                     """,
@@ -19732,7 +19745,7 @@ def render_help_view(locale: str) -> None:
         (
             "🔑 Chýba API kľúč / Chyba kvóty (429) alebo preťaženie (503)",
             "1. Skontrolujte v bočnom paneli sekciu **Nástroje**, či je aktívny aspoň 1 kľúč (`AIzaSy...`).\n"
-            "2. V Streamlit Secrets odporúčame nastaviť `GEMINI_API_KEYS` s 2–3 záložnými kľúčmi (oddelené čiarkou) — Vesper sa pri 429/503 automaticky prepne.\n"
+            "2. V Streamlit Secrets odporúčame nastaviť `GEMINI_API_KEYS` s 2–3 záložnými kľúčmi (oddelené čiarkou) — Quillo sa pri 429/503 automaticky prepne.\n"
             "3. Pri dočasnom preťažení zvoľte rýchlejší model (**Gemini Flash**) alebo zapnite **Rýchlu odpoveď (< 5s)**.",
         ),
         (
@@ -19792,11 +19805,11 @@ def render_privacy_policy_view(locale: str) -> None:
     st.markdown("---")
     st.markdown(
         """
-**Effective Date:** December 9, 2026 · **Application:** Vesper AI (`https://polaris--ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
+**Effective Date:** December 9, 2026 · **Application:** Quillo AI (`https://polaris--ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
 
 ### 1. Data You Submit (Prompts, Files & Audio)
 * Messages, pasted images, attached files (`.pdf`, `.docx`, `.txt`, `.csv`, `.xlsx`, `.zip`), and optional voice clips are transmitted over encrypted HTTPS solely to the **Google Gemini API** (and, only when you toggle it on, **Google Search Grounding** or public URL fetching) to produce your requested responses.
-* Vesper does **not** sell user data, embed third-party ad trackers, or serve targeted advertising.
+* Quillo does **not** sell user data, embed third-party ad trackers, or serve targeted advertising.
 
 ### 2. Workspace Isolation & Local Storage
 * **Isolated Workspaces:** Every browser session or signed-in user receives a separate workspace ID (`p_...` or `u_...`) so conversations and settings are never mixed across accounts.
@@ -20307,28 +20320,28 @@ _LIVE_GREETING_MAP: Dict[str, str] = {
 
 _LIVE_ORB_LABELS: Dict[str, Dict[str, str]] = {
     "sk": {
-        "idle": "Klikni na šedý kruh — Vesper sa ozve a môžete sa rozprávať",
+        "idle": "Klikni na šedý kruh — Quillo sa ozve a môžete sa rozprávať",
         "start_cta": "🎙️ Začať hovor",
-        "speaking": "Vesper hovorí...",
+        "speaking": "Quillo hovorí...",
         "listening": "Počúvam... Hovor (po odmlčaní automaticky odošlem)",
         "thinking": "Spracúvam tvoju odpoveď...",
         "mic_denied": "Mikrofón je v prehliadači blokovaný — povoľ ho alebo použi mikrofón nižšie",
         "tap_audio": "🔊 Klikni pre prehratie hlasu",
         "btn_start": "📞 Klikni na kruh alebo sem — Začať hovor",
         "btn_end": "⏹️ Ukončiť hovor",
-        "empty": "Klikni na šedý kruh vľavo — Vesper sa ťa hneď opýta, s čím ti môže pomôcť, a potom mu môžeš odpovedať hlasom.",
+        "empty": "Klikni na šedý kruh vľavo — Quillo sa ťa hneď opýta, s čím ti môže pomôcť, a potom mu môžeš odpovedať hlasom.",
     },
     "en": {
-        "idle": "Tap the grey circle — Vesper will greet you and start listening",
+        "idle": "Tap the grey circle — Quillo will greet you and start listening",
         "start_cta": "🎙️ Start Call",
-        "speaking": "Vesper is speaking...",
+        "speaking": "Quillo is speaking...",
         "listening": "Listening... Speak naturally (auto-sends on pause)",
         "thinking": "Thinking and preparing voice reply...",
         "mic_denied": "Mic blocked in browser — allow mic permission or use recorder below",
-        "tap_audio": "🔊 Tap to hear Vesper",
+        "tap_audio": "🔊 Tap to hear Quillo",
         "btn_start": "📞 Tap circle or click to Start Call",
         "btn_end": "⏹️ End Call",
-        "empty": "Tap the grey circle on the left — Vesper will greet you out loud and listen for your voice.",
+        "empty": "Tap the grey circle on the left — Quillo will greet you out loud and listen for your voice.",
     },
 }
 
@@ -20344,11 +20357,11 @@ def _get_live_greeting(locale: str) -> str:
 
 _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
     "sk": {
-        "waiting_chat": "Vesper premýšľa...",
+        "waiting_chat": "Quillo premýšľa...",
         "waiting_video": "Generujem video...",
         "waiting_img": "Tvorím obrázok...",
         "waiting_ab": "Porovnávam modely...",
-        "waiting_wf": "Vesper spracúva workflow...",
+        "waiting_wf": "Quillo spracúva workflow...",
         "gamepad_title": "Zahrať si minihru počas čakania",
         "score": "Skóre",
         "best": "Rekord",
@@ -20362,7 +20375,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Reštart",
     },
     "en": {
-        "waiting_chat": "Vesper is thinking...",
+        "waiting_chat": "Quillo is thinking...",
         "waiting_video": "Generating video...",
         "waiting_img": "Creating image...",
         "waiting_ab": "Comparing models...",
@@ -20380,7 +20393,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Restart",
     },
     "cs": {
-        "waiting_chat": "Vesper přemýšlí...",
+        "waiting_chat": "Quillo přemýšlí...",
         "waiting_video": "Generuji video...",
         "waiting_img": "Tvořím obrázek...",
         "waiting_ab": "Porovnávám modely...",
@@ -20398,7 +20411,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Restart",
     },
     "de": {
-        "waiting_chat": "Vesper denkt nach...",
+        "waiting_chat": "Quillo denkt nach...",
         "waiting_video": "Video wird erstellt...",
         "waiting_img": "Bild wird erstellt...",
         "waiting_ab": "Modelle werden verglichen...",
@@ -20416,7 +20429,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Neustart",
     },
     "es": {
-        "waiting_chat": "Vesper está pensando...",
+        "waiting_chat": "Quillo está pensando...",
         "waiting_video": "Generando video...",
         "waiting_img": "Creando imagen...",
         "waiting_ab": "Comparando modelos...",
@@ -20434,7 +20447,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Reiniciar",
     },
     "fr": {
-        "waiting_chat": "Vesper réfléchit...",
+        "waiting_chat": "Quillo réfléchit...",
         "waiting_video": "Création de la vidéo...",
         "waiting_img": "Création de l'image...",
         "waiting_ab": "Comparaison des modèles...",
@@ -20452,7 +20465,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Rejouer",
     },
     "pl": {
-        "waiting_chat": "Vesper myśli...",
+        "waiting_chat": "Quillo myśli...",
         "waiting_video": "Generuję wideo...",
         "waiting_img": "Tworzę obraz...",
         "waiting_ab": "Porównuję modele...",
@@ -20470,7 +20483,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Od nowa",
     },
     "hu": {
-        "waiting_chat": "Vesper gondolkodik...",
+        "waiting_chat": "Quillo gondolkodik...",
         "waiting_video": "Videó készül...",
         "waiting_img": "Kép készül...",
         "waiting_ab": "Modellek összehasonlítása...",
@@ -20488,7 +20501,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Újra",
     },
     "it": {
-        "waiting_chat": "Vesper sta pensando...",
+        "waiting_chat": "Quillo sta pensando...",
         "waiting_video": "Generazione video...",
         "waiting_img": "Creazione immagine...",
         "waiting_ab": "Confronto modelli...",
@@ -20506,7 +20519,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Riprova",
     },
     "uk": {
-        "waiting_chat": "Vesper думає...",
+        "waiting_chat": "Quillo думає...",
         "waiting_video": "Генерую відео...",
         "waiting_img": "Створюю зображення...",
         "waiting_ab": "Порівнюю моделі...",
@@ -20524,7 +20537,7 @@ _WAIT_GAME_LABELS: Dict[str, Dict[str, str]] = {
         "restart": "Спочатку",
     },
     "ru": {
-        "waiting_chat": "Vesper думает...",
+        "waiting_chat": "Quillo думает...",
         "waiting_video": "Создаю видео...",
         "waiting_img": "Рисую изображение...",
         "waiting_ab": "Сравниваю модели...",
@@ -20554,7 +20567,7 @@ def render_wait_minigame_widget(
     theme: str,
     locale: str,
 ) -> None:
-    """Vykreslí kompaktný stav 'Vesper premýšľa...' s točiacim sa kolieskom a ikonkou ovládača 🎮 na otvorenie minihry."""
+    """Vykreslí kompaktný stav 'Quillo premýšľa...' s točiacim sa kolieskom a ikonkou ovládača 🎮 na otvorenie minihry."""
     lbls = _get_wait_game_labels(locale)
     status_txt = lbls.get(status_key, lbls["waiting_chat"])
     is_dark = theme == "dark"
@@ -21154,7 +21167,7 @@ def render_live_voice_orb(
     reply_nonce: int = 0,
     autoplay: bool = True,
 ) -> None:
-    """Interaktívna klikateľná hlasová sféra Vesper Live s automatickým pozdravom a hands-free mikrofónom."""
+    """Interaktívna klikateľná hlasová sféra Quillo Live s automatickým pozdravom a hands-free mikrofónom."""
     lbls = _get_live_orb_labels(locale)
     is_dark = theme == "dark"
     bg = "#0B0D10" if is_dark else "#FAF9F6"
@@ -21256,7 +21269,7 @@ def render_live_voice_orb(
   </style>
 </head>
 <body class="state-idle">
-  <button type="button" class="orb-btn" id="orbBtn" title="Vesper Live">
+  <button type="button" class="orb-btn" id="orbBtn" title="Quillo Live">
     <div class="ring r1" id="r1"></div>
     <div class="ring r2" id="r2"></div>
     <div class="core" id="orbCore">🎙️</div>
@@ -21576,7 +21589,7 @@ def render_live_voice_orb(
 
 
 def render_live_voice_view(locale: str, theme: str, active_thread: Dict[str, Any]) -> None:
-    """Vykreslí plnohodnotný hands-free hlasový hovor Vesper Live (kliknutie na kruh → pozdrav → odpoveď hlasom)."""
+    """Vykreslí plnohodnotný hands-free hlasový hovor Quillo Live (kliknutie na kruh → pozdrav → odpoveď hlasom)."""
     t = get_i18n(locale)
     lbls = _get_live_orb_labels(locale)
     prefs = st.session_state.vesper_prefs
@@ -21763,7 +21776,7 @@ def render_live_voice_view(locale: str, theme: str, active_thread: Dict[str, Any
                 with st.chat_message("assistant"):
                     lat = turn.get("latency_sec")
                     lat_badge = f" · {lat:.1f}s" if isinstance(lat, (int, float)) else ""
-                    st.caption(f"Vesper Live ({picked_voice} · {turn.get('model', 'live')}{lat_badge})")
+                    st.caption(f"Quillo Live ({picked_voice} · {turn.get('model', 'live')}{lat_badge})")
                     if turn.get("assistant_text"):
                         st.markdown(turn["assistant_text"])
 
@@ -21912,7 +21925,7 @@ def render_missing_key_banner(locale: str, pending_prompt: str) -> None:
 
 
 def main() -> None:
-    """Hlavná vstupná funkcia aplikácie Vesper."""
+    """Hlavná vstupná funkcia aplikácie Quillo."""
     prefs = st.session_state.vesper_prefs
     locale = prefs.get("locale", "sk")
     if prefs.get("theme") != "dark":
@@ -22482,7 +22495,7 @@ def main() -> None:
                                         key=f"branch_{active_id}_{m_idx}",
                                     ):
                                         new_bid = f"{'incog' if is_incognito else 'thread'}_{int(time.time() * 1000)}"
-                                        base_title = current_thread.get("title", "Vesper")[:36]
+                                        base_title = current_thread.get("title", "Quillo")[:36]
                                         st.session_state.vesper_threads[new_bid] = {
                                             "id": new_bid,
                                             "title": f"{base_title} ({t['branch_suffix']})",
@@ -22547,7 +22560,7 @@ def main() -> None:
                                                 {
                                                     "id": bm_key,
                                                     "thread_id": active_id,
-                                                    "thread_title": current_thread.get("title", "Vesper"),
+                                                    "thread_title": current_thread.get("title", "Quillo"),
                                                     "persona": p_key,
                                                     "snippet": snippet,
                                                     "ts": time.time(),
