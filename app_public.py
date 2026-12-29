@@ -7995,11 +7995,36 @@ def admin_panel() -> None:
         limit = st.number_input("Denný limit správ pre celú appku (0 = bez limitu)",
                                 min_value=0, value=int(cfg.get("limit", "0")), key="adm_limit")
         down = st.checkbox("Režim údržby", value=cfg.get("maintenance") == "1", key="adm_down")
+        per_user = st.number_input("Denný limit na jedného používateľa (0 = bez limitu)",
+                                   min_value=0, value=int(cfg.get("limit_user", "0")), key="adm_limit_user")
+        only_logged = st.checkbox("Písať môžu len prihlásení", value=cfg.get("only_logged") == "1", key="adm_logged")
         if st.button("Uložiť", key="adm_save"):
+            _save_setting("limit_user", str(int(per_user)))
+            _save_setting("only_logged", "1" if only_logged else "0")
             _save_setting("notice", notice.strip())
             _save_setting("limit", str(int(limit)))
             _save_setting("maintenance", "1" if down else "0")
             st.rerun()
+
+        days = sorted((k[6:], int(v)) for k, v in cfg.items() if re.fullmatch(r"count_\d{4}-\d\d-\d\d", k))[-14:]
+        if days:
+            st.caption("Správy za posledné dni")
+            st.bar_chart({"deň": [d for d, _ in days], "správy": [n for _, n in days]}, x="deň", y="správy")
+            st.download_button("Stiahnuť štatistiku (CSV)", "den,spravy\n" + "\n".join(f"{d},{n}" for d, n in days),
+                               file_name="quillo_statistika.csv", mime="text/csv", key="adm_csv")
+        if st.button("Vynulovať dnešné počítadlá", key="adm_reset"):
+            _admin_sql("DELETE FROM vesper_settings WHERE name LIKE ?", ("%" + time.strftime("%Y-%m-%d"),))
+            st.session_state.pop("vesper_admin_cfg", None)
+            st.rerun()
+
+        st.caption("Kontrola nastavení")
+        checks = {
+            "Externá databáza": bool(_database_url()),
+            "Gemini kľúč": bool(get_all_gemini_api_keys()),
+            "E-mail (SMTP)": all(k in st.secrets for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS")),
+            "Prihlásenie": "auth" in st.secrets,
+        }
+        st.markdown("  \n".join(f"{'✅' if ok else '❌'} {name}" for name, ok in checks.items()))
 
 
 def admin_gate() -> None:
@@ -8019,6 +8044,22 @@ def admin_gate() -> None:
     if cfg.get("maintenance") == "1":
         st.info("Prebieha údržba, skús to neskôr.", icon="🛠")
         st.stop()
+    if cfg.get("only_logged") == "1" and not getattr(st.user, "is_logged_in", False):
+        st.info("Na písanie sa najprv prihlás.", icon="🔒")
+        st.stop()
+    per_user = int(cfg.get("limit_user", "0"))
+    if per_user:
+        try:
+            mine = int(_admin_sql(
+                "INSERT INTO vesper_settings (name, value) VALUES (?, '1') ON CONFLICT (name) DO UPDATE "
+                "SET value = CAST(CAST(vesper_settings.value AS INTEGER) + 1 AS TEXT) RETURNING value",
+                (f"user_{get_active_workspace_id()}_{day[6:]}",))[0][0])
+        except Exception as exc:
+            log.error("pocitadlo zlyhalo: %s", type(exc).__name__)
+            mine = 0
+        if mine > per_user:
+            st.info("Dosiahol si limit správ. Skús to znova zajtra.", icon="⏳")
+            st.stop()
     limit = int(cfg.get("limit", "0"))
     if limit and used > limit:
         st.info("Dosiahol si limit správ. Skús to znova zajtra.", icon="⏳")
