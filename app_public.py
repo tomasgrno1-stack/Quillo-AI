@@ -7929,6 +7929,102 @@ def open_home_on_start() -> None:
 open_home_on_start()
 
 
+# ---- Admin panel: len pre overeny e-mail zo secretu ADMIN_EMAIL ----
+def _is_admin() -> bool:
+    try:
+        if not st.user.is_logged_in:
+            return False
+        # ADMIN_SUB = ID uctu z Auth0; pouzivatel si ho nevie zvolit, preto je spolahlive
+        sub = str(st.secrets["ADMIN_SUB"]).strip() if "ADMIN_SUB" in st.secrets else ""
+        if sub and str(st.user.get("sub", "")) == sub:
+            return True
+        admin = str(st.secrets["ADMIN_EMAIL"]).strip().lower() if "ADMIN_EMAIL" in st.secrets else ""
+        return bool(admin and st.user.get("email_verified", False)
+                    and str(st.user.get("email", "")).strip().lower() == admin)
+    except Exception:
+        return False
+
+
+def _admin_sql(sql: str, params: tuple = ()) -> list:
+    conn = _connect_vesper_db()
+    try:
+        conn.execute("CREATE TABLE IF NOT EXISTS vesper_settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        cur = conn.execute(sql, params)
+        rows = cur.fetchall() if cur.description else []
+        conn.commit()
+        return rows
+    finally:
+        conn.close()
+
+
+def _settings() -> dict:
+    cached = st.session_state.get("vesper_admin_cfg")
+    if cached and time.time() - cached[0] < 60:
+        return cached[1]
+    try:
+        cfg = dict(_admin_sql("SELECT name, value FROM vesper_settings"))
+    except Exception as exc:
+        log.error("nastavenia zlyhali: %s", type(exc).__name__)
+        cfg = {}
+    st.session_state["vesper_admin_cfg"] = (time.time(), cfg)
+    return cfg
+
+
+def _save_setting(name: str, value: str) -> None:
+    _admin_sql("INSERT INTO vesper_settings (name, value) VALUES (?, ?) "
+               "ON CONFLICT (name) DO UPDATE SET value = excluded.value", (name, value))
+    st.session_state.pop("vesper_admin_cfg", None)
+
+
+def admin_panel() -> None:
+    cfg = _settings()
+    if cfg.get("notice"):
+        st.info(cfg["notice"])
+    if not _is_admin():
+        return
+    with st.sidebar.expander("🛠 Admin"):
+        try:
+            total, active = _admin_sql(
+                "SELECT COUNT(*), COALESCE(SUM(CASE WHEN updated_at > ? THEN 1 ELSE 0 END), 0) FROM vesper_workspaces",
+                (time.time() - 86400,))[0]
+            st.caption(f"Priestory: {total} · aktívne za 24 h: {active} · "
+                       f"správy dnes: {cfg.get('count_' + time.strftime('%Y-%m-%d'), '0')}")
+        except Exception as exc:
+            st.caption(f"Štatistiky nedostupné ({type(exc).__name__})")
+        notice = st.text_input("Oznam pre všetkých", value=cfg.get("notice", ""), key="adm_notice")
+        limit = st.number_input("Denný limit správ pre celú appku (0 = bez limitu)",
+                                min_value=0, value=int(cfg.get("limit", "0")), key="adm_limit")
+        down = st.checkbox("Režim údržby", value=cfg.get("maintenance") == "1", key="adm_down")
+        if st.button("Uložiť", key="adm_save"):
+            _save_setting("notice", notice.strip())
+            _save_setting("limit", str(int(limit)))
+            _save_setting("maintenance", "1" if down else "0")
+            st.rerun()
+
+
+def admin_gate() -> None:
+    """Udrzba a celkovy denny limit; admina neobmedzuju."""
+    st.session_state.pop("vesper_admin_cfg", None)
+    cfg = _settings()
+    day = "count_" + time.strftime("%Y-%m-%d")
+    try:
+        used = int(_admin_sql(
+            "INSERT INTO vesper_settings (name, value) VALUES (?, '1') ON CONFLICT (name) DO UPDATE "
+            "SET value = CAST(CAST(vesper_settings.value AS INTEGER) + 1 AS TEXT) RETURNING value", (day,))[0][0])
+    except Exception as exc:
+        log.error("pocitadlo zlyhalo: %s", type(exc).__name__)
+        used = 0
+    if _is_admin():
+        return
+    if cfg.get("maintenance") == "1":
+        st.info("Prebieha údržba, skús to neskôr.", icon="🛠")
+        st.stop()
+    limit = int(cfg.get("limit", "0"))
+    if limit and used > limit:
+        st.info("Dosiahol si limit správ. Skús to znova zajtra.", icon="⏳")
+        st.stop()
+
+
 def _logout_and_forget() -> None:
     """Pred odhlasenim zmaze chaty uctu z relacie a z adresy (v databaze ostanu)."""
     try:
@@ -7965,6 +8061,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 account_sidebar()
+admin_panel()
 
 
 def record_model_usage(model_name: str, latency_sec: float, mode: str = "chat") -> None:
@@ -22847,6 +22944,7 @@ def main() -> None:
     )
 
     if raw_prompt:
+        admin_gate()
         available_keys = get_all_gemini_api_keys()
         if not available_keys:
             if resend_media:
