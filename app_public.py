@@ -694,6 +694,14 @@ SPEECH_LANG_TAGS: Dict[str, str] = {
 
 I18N: Dict[str, Dict[str, str]] = {
     "sk": {
+        "x_settings": "⚙️ Nastavenia",
+        "x_more": "⋯ Ďalšie",
+        "x_continue": "▶ Pokračovať",
+        "x_stop": "⏹ Zastaviť",
+        "x_undo": "↩ Vrátiť zmazaný chat",
+        "x_login": "Prihlásiť sa",
+        "x_logout": "Odhlásiť",
+        "x_confirm": "Áno?",
         "new_chat": "Nový rozhovor",
         "search_placeholder": "Hľadať v rozhovoroch...",
         "all_threads": "Všetky",
@@ -1184,6 +1192,14 @@ I18N: Dict[str, Dict[str, str]] = {
         "offline_dismiss": "Pokračovať v čítaní",
     },
     "en": {
+        "x_settings": "⚙️ Settings",
+        "x_more": "⋯ More",
+        "x_continue": "▶ Continue",
+        "x_stop": "⏹ Stop",
+        "x_undo": "↩ Restore deleted chat",
+        "x_login": "Sign in",
+        "x_logout": "Sign out",
+        "x_confirm": "Yes?",
         "new_chat": "New thread",
         "search_placeholder": "Search threads...",
         "all_threads": "All",
@@ -6097,6 +6113,11 @@ def get_i18n(locale: str) -> Dict[str, str]:
     return base
 
 
+def ux(key: str) -> str:
+    """Text doplnenych tlacidiel v aktualnom jazyku rozhrania."""
+    return get_i18n(st.session_state.get("vesper_prefs", {}).get("locale", "sk")).get(key, key)
+
+
 def get_all_persona_keys() -> List[str]:
     """Vráti zoznam vstavaných aj používateľom vytvorených rolí."""
     custom_p = st.session_state.get("vesper_custom_personas", {})
@@ -6269,7 +6290,7 @@ def detect_language_from_text(text: str, fallback_locale: str = "sk") -> str:
 def detect_language_any(text: str, fallback: str, api_keys: List[str]) -> str:
     """Rozpozna lubovolny jazyk cez model; pri chybe pouzije rychlu lokalnu detekciu."""
     sample = re.sub(r"```[\s\S]*?```|https?://\S+", " ", text or "").strip()[:300]
-    if len(sample) < 8 or sample.startswith("/") or not (api_keys and HAS_GENAI):
+    if len(sample) < 4 or sample.startswith("/") or not (api_keys and HAS_GENAI):
         return detect_language_from_text(text, fallback_locale=fallback)
     try:
         client = get_cached_genai_client(api_keys[0]) or genai.Client(api_key=api_keys[0])
@@ -7929,9 +7950,9 @@ def account_sidebar() -> None:
     with st.sidebar:
         if getattr(st.user, "is_logged_in", False):
             st.caption(f"👤 {st.user.get('email') or st.user.get('name') or 'Prihlásený'}")
-            st.button("Odhlásiť", on_click=_logout_and_forget, key="account_logout")
+            st.button(ux("x_logout"), on_click=_logout_and_forget, key="account_logout")
         else:
-            st.button("Prihlásiť sa", on_click=st.login, key="account_login")
+            st.button(ux("x_login"), on_click=st.login, key="account_login")
 
 
 st.markdown(
@@ -13723,7 +13744,7 @@ def render_sidebar(locale: str) -> Optional[Any]:
         default_titles = {"Nový rozhovor", "New thread", t["new_chat"], t["incognito_btn"]}
         trash = st.session_state.get("vesper_trash")
         if trash and trash[0] == get_active_workspace_id():
-            if st.button("↩ Vrátiť zmazaný chat", use_container_width=True, key="undo_delete"):
+            if st.button(ux("x_undo"), use_container_width=True, key="undo_delete"):
                 threads[trash[1]] = trash[2]
                 st.session_state.pop("vesper_trash", None)
                 st.session_state.vesper_active_thread = trash[1]
@@ -13767,7 +13788,7 @@ def render_sidebar(locale: str) -> Optional[Any]:
             with c_del:
                 asking = st.session_state.get("vesper_confirm_del") == tid
                 clicked = st.button(
-                    "Áno?" if asking else "✕",
+                    ux("x_confirm") if asking else "✕",
                     help=t["delete_help"],
                     use_container_width=True,
                     key=f"del_thread_{tid}",
@@ -13800,7 +13821,7 @@ def render_sidebar(locale: str) -> Optional[Any]:
 
         # Nastavenia aktuálnej relácie (Persona, Model, Web Search, Prílohy)
         if current_thread:
-            with st.expander("⚙️ Nastavenia", expanded=False):
+            with st.expander(ux("x_settings"), expanded=False):
                 cur_is_incog = bool(current_thread.get("incognito", False))
                 persona_keys = get_all_persona_keys()
                 cur_persona = current_thread.get("persona", "architect")
@@ -19805,7 +19826,7 @@ def render_privacy_policy_view(locale: str) -> None:
     st.markdown("---")
     st.markdown(
         """
-**Effective Date:** December 9, 2026 · **Application:** Quillo AI (`https://polaris--ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
+**Effective Date:** December 9, 2026 · **Application:** Quillo AI (`https://quillo-ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
 
 ### 1. Data You Submit (Prompts, Files & Audio)
 * Messages, pasted images, attached files (`.pdf`, `.docx`, `.txt`, `.csv`, `.xlsx`, `.zip`), and optional voice clips are transmitted over encrypted HTTPS solely to the **Google Gemini API** (and, only when you toggle it on, **Google Search Grounding** or public URL fetching) to produce your requested responses.
@@ -22367,7 +22388,7 @@ def main() -> None:
                                 cut_off = "⚠️" in body and "pokračuj" in body
                                 row = st.columns(4)
                                 a1, b2 = row[0], row[1]
-                                more = st.expander("⋯ Ďalšie")
+                                more = st.expander(ux("x_more"))
                                 mc = more.columns(3)
                                 free = list(row[2:])
                                 # v hlavnom riadku su len akcie, ktore sa k tejto odpovedi hodia (najviac dve)
@@ -22465,7 +22486,7 @@ def main() -> None:
                                         if messages[rev_i].get("role") == "user":
                                             prev_u_idx = rev_i
                                             break
-                                    if cut_off and m_idx == len(messages) - 1 and st.button("▶ Pokračovať", key=f"cont_{active_id}_{m_idx}"):
+                                    if cut_off and m_idx == len(messages) - 1 and st.button(ux("x_continue"), key=f"cont_{active_id}_{m_idx}"):
                                         st.session_state["auto_prompt"] = "Pokračuj presne tam, kde si skončil."
                                         st.rerun()
                                     if prev_u_idx is not None and st.button(
@@ -23221,7 +23242,7 @@ def main() -> None:
                 partial = {"messages": messages, "text": "", "save": not is_incognito}
                 st.session_state["vesper_partial"] = partial
                 stop_slot = st.empty()
-                stop_slot.button("⏹ Zastaviť", key="vesper_stop_btn", on_click=_stop_generation)
+                stop_slot.button(ux("x_stop"), key="vesper_stop_btn", on_click=_stop_generation)
 
                 for ev_type, payload, used_model, info_msg in stream_gen:
                     if ev_type == "chunk":
