@@ -11807,7 +11807,7 @@ def _today_note() -> str:
         now = datetime.now()
     return (f"Dnešný dátum je {now.day}. {now.month}. {now.year}, čas {now:%H:%M} (Slovensko). "
             "Pri výpočtoch s dátumami vychádzaj z tohto údaju. Dátum a čas spomeň len na otázku alebo keď je to potrebné. "
-            "Always reply in the language of the user's latest message, unless they ask for another one.")
+            "Always reply in the language of the user's latest message, unless they ask for another one. If they write in a dialect, slang or without diacritics, understand it and, when you can do it naturally, answer in the same dialect and tone; if unsure of the dialect, use the standard form of that language instead of imitating it badly.")
 
 
 def robust_stream_gemini(
