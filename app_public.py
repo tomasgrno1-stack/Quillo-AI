@@ -12919,6 +12919,38 @@ def enrich_prompt_with_urls(prompt_text: str) -> Tuple[str, List[Dict[str, str]]
     return "\n\n".join(ctx_blocks), loaded_meta, yt_urls
 
 
+def browser_python_html(code: str) -> str:
+    """Spusti Python v prehliadaci (Pyodide) v izolovanom ramci bez pristupu k appke a serveru."""
+    payload = base64.b64encode(code.encode("utf-8")).decode("ascii")
+    inner = """<!doctype html><meta charset="utf-8">
+<style>body{margin:0;font:14px system-ui;background:#0b0d11;color:#e8eaed}
+button{width:100%;padding:12px;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:15px}
+pre{white-space:pre-wrap;background:#141922;padding:12px;border-radius:10px;max-height:320px;overflow:auto}</style>
+<button id="run">&#9654; Spustiť kód</button><pre id="out"></pre>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+const out=document.getElementById("out"), btn=document.getElementById("run");
+let py;
+btn.onclick=async()=>{
+  btn.disabled=true; out.textContent="Načítavam Python…";
+  try{
+    py = py || await loadPyodide();
+    const code=new TextDecoder().decode(Uint8Array.from(atob("__CODE__"),c=>c.charCodeAt(0)));
+    let text=""; const add=s=>{ text+=s+"\\n"; out.textContent=text; };
+    py.setStdout({batched:add}); py.setStderr({batched:add});
+    out.textContent="";
+    await py.loadPackagesFromImports(code);
+    await py.runPythonAsync(code, {globals: py.toPy({"__name__":"__main__"})});
+    if(!text) out.textContent="Hotovo (bez výstupu).";
+  }catch(e){ out.textContent+=String(e.message||e); }
+  btn.disabled=false;
+};
+</script>""".replace("__CODE__", payload)
+    # sandbox bez allow-same-origin: kod nevidi stranku appky, cookies ani ulozisko
+    return (f'<iframe sandbox="allow-scripts" style="width:100%;height:400px;border:0" '
+            f'srcdoc="{html_lib.escape(inner, quote=True)}"></iframe>')
+
+
 def execute_python_sandbox(code_str: str, timeout_sec: float = 5.0) -> Tuple[bool, str]:
     """Bezpečne spustí Python kód zo Štúdia v izolovanom prostredí bez sieťových/systémových volaní."""
     import builtins as _py_builtins
@@ -13724,17 +13756,7 @@ def render_artifact_studio(column_container: Any, thread: Dict[str, Any], locale
             with tab_code:
                 st.code(current_code, language="python")
             with tab_run:
-                run_res_key = f"py_res_{art_key}"
-                if st.button(t["studio_run_btn"], type="primary", use_container_width=True, key=f"run_py_{art_key}"):
-                    ok_run, run_out = execute_python_sandbox(current_code)
-                    st.session_state[run_res_key] = (ok_run, run_out)
-                if run_res_key in st.session_state:
-                    ok_r, out_r = st.session_state[run_res_key]
-                    if ok_r:
-                        st.success(t["studio_run_ok"])
-                        st.code(out_r or t["studio_run_empty"], language="text")
-                    else:
-                        st.error(out_r)
+                components.html(browser_python_html(current_code), height=420)
             with tab_editor:
                 updated_code = st.text_area(
                     "Code Editor",
