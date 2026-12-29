@@ -7976,6 +7976,24 @@ def _save_setting(name: str, value: str) -> None:
     st.session_state.pop("vesper_admin_cfg", None)
 
 
+def share_chat_panel() -> None:
+    """Pouzivatel moze dobrovolne poslat aktualny chat spravcovi."""
+    th = st.session_state.get("vesper_threads", {}).get(st.session_state.get("vesper_active_thread"))
+    if not th or not th.get("messages") or th.get("incognito"):
+        return
+    with st.sidebar.expander("📤 Poslať tento chat správcovi"):
+        st.caption("Správca appky si prečíta text tohto jedného rozhovoru. Ostatné chaty neuvidí.")
+        if st.checkbox("Súhlasím", key="share_ok") and st.button("Odoslať chat", key="share_send"):
+            text = "\n\n".join(f"{'Používateľ' if m.get('role') == 'user' else 'AI'}: {m.get('content', '')}"
+                               for m in th["messages"])[:50000]
+            try:
+                _save_setting(f"shared_{int(time.time() * 1000)}", text)
+                st.success("Odoslané.")
+            except Exception as exc:
+                log.error("zdielanie zlyhalo: %s", type(exc).__name__)
+                st.warning("Nepodarilo sa odoslať.")
+
+
 def admin_panel() -> None:
     cfg = _settings()
     if cfg.get("notice"):
@@ -8017,6 +8035,16 @@ def admin_panel() -> None:
             st.session_state.pop("vesper_admin_cfg", None)
             st.rerun()
 
+        shared = sorted((k for k in cfg if k.startswith("shared_")), reverse=True)[:20]
+        st.caption(f"Chaty, ktoré ti poslali používatelia: {len(shared)}")
+        for k in shared:
+            when = time.strftime("%d.%m. %H:%M", time.gmtime(int(k[7:]) / 1000))
+            if st.checkbox(f"Chat z {when} UTC", key=f"adm_open_{k}"):
+                st.text(cfg[k])
+                if st.button("Zmazať", key=f"adm_del_{k}"):
+                    _admin_sql("DELETE FROM vesper_settings WHERE name = ?", (k,))
+                    st.session_state.pop("vesper_admin_cfg", None)
+                    st.rerun()
         st.caption("Kontrola nastavení")
         checks = {
             "Externá databáza": bool(_database_url()),
@@ -8103,6 +8131,7 @@ st.markdown(
 )
 account_sidebar()
 admin_panel()
+share_chat_panel()
 
 
 def record_model_usage(model_name: str, latency_sec: float, mode: str = "chat") -> None:
