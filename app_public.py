@@ -12940,8 +12940,9 @@ btn.onclick=async()=>{
     py.setStdout({batched:add}); py.setStderr({batched:add});
     out.textContent="";
     await py.loadPackagesFromImports(code);
+    py.runPython("import warnings; warnings.filterwarnings('ignore', category=DeprecationWarning)");
     await py.runPythonAsync(code, {globals: py.toPy({"__name__":"__main__"})});
-    if(!text) out.textContent="Hotovo (bez výstupu).";
+    if(!text) out.textContent="Hotovo. Kód nič nevypísal (na výpis použi print).";
   }catch(e){ out.textContent+=String(e.message||e); }
   btn.disabled=false;
 };
