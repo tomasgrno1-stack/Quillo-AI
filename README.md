@@ -1,4 +1,4 @@
-Quillo
+Vesper
 
 AI asistent na písanie, učenie a programovanie. Postavený v Pythone (Streamlit) nad Gemini API.
 
