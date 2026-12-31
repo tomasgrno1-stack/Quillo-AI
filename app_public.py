@@ -6661,35 +6661,64 @@ def _database_url() -> str:
 
 
 class _PgConn:
-    """PostgreSQL s rovnakym rozhranim, ake appka pouziva pri SQLite."""
+    """PostgreSQL s rovnakym rozhranim ako SQLite; spojenie ostava otvorene pocas relacie."""
 
     def __init__(self, url: str):
-        import psycopg2
-
-        self._conn = psycopg2.connect(url, connect_timeout=10)
+        self.url = url
+        self._open()
         self.execute(
             "CREATE TABLE IF NOT EXISTS vesper_workspaces (workspace_id TEXT PRIMARY KEY, "
             "payload_json TEXT NOT NULL, updated_at DOUBLE PRECISION NOT NULL)"
         )
         self.commit()
 
+    def _open(self) -> None:
+        import psycopg2
+
+        self._conn = psycopg2.connect(self.url, connect_timeout=10)
+        self._dirty = False
+
     def execute(self, sql: str, params: tuple = ()):
-        cur = self._conn.cursor()
-        cur.execute(sql.replace("?", "%s"), params)
+        import psycopg2
+
+        try:
+            cur = self._conn.cursor()
+            cur.execute(sql.replace("?", "%s"), params)
+        except (psycopg2.OperationalError, psycopg2.InterfaceError):
+            if self._dirty:
+                raise  # uprostred transakcie sa neopakuje
+            self._open()  # server medzitym spojenie zavrel
+            cur = self._conn.cursor()
+            cur.execute(sql.replace("?", "%s"), params)
+        self._dirty = True
         return cur
 
     def commit(self) -> None:
         self._conn.commit()
+        self._dirty = False
 
     def close(self) -> None:
-        self._conn.close()
+        # spojenie nechavame otvorene, len zrusime nedokoncenu transakciu
+        try:
+            self._conn.rollback()
+        except Exception:
+            pass
+        self._dirty = False
+
+
+def _pg_connection(url: str) -> _PgConn:
+    conn = st.session_state.get("vesper_pg")
+    if conn is None or conn.url != url:
+        conn = _PgConn(url)
+        st.session_state["vesper_pg"] = conn
+    return conn
 
 
 def _connect_vesper_db() -> sqlite3.Connection:
     """Otvorí SQLite spojenie v rýchlom WAL režime, zabezpečí tabuľku a zmaže starý neizolovaný 'default' záznam."""
     global _VESPER_LEGACY_DEFAULT_PURGED
     if _database_url():
-        return _PgConn(_database_url())
+        return _pg_connection(_database_url())
     db_path = _get_vesper_db_path()
     conn = sqlite3.connect(db_path, timeout=5.0, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")
@@ -22377,6 +22406,7 @@ def main() -> None:
                                 current_thread["web_search"] = True
                                 if not is_incognito:
                                     save_workspace_to_db()
+                            st.session_state["force_reply_locale"] = st.session_state.get("vesper_prefs", {}).get("locale", "sk")
                             st.session_state["auto_prompt"] = t[f"hero_sugg_{s_num}_prompt"]
                             st.rerun()
 
