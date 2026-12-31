@@ -14028,18 +14028,12 @@ def render_sidebar(locale: str) -> Optional[Any]:
                         save_workspace_to_db()
                         st.rerun()
             with c_del:
-                asking = st.session_state.get("vesper_confirm_del") == tid
-                clicked = st.button(
-                    ux("x_confirm") if asking else "✕",
+                if st.button(
+                    "✕",
                     help=t["delete_help"],
                     use_container_width=True,
                     key=f"del_thread_{tid}",
-                )
-                if clicked and not asking:
-                    st.session_state["vesper_confirm_del"] = tid
-                    st.rerun()
-                elif clicked:
-                    st.session_state.pop("vesper_confirm_del", None)
+                ):
                     st.session_state["vesper_trash"] = (get_active_workspace_id(), tid, dict(item, messages=list(item.get("messages", []))))
                     if len(threads) > 1:
                         del threads[tid]
