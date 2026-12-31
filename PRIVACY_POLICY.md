@@ -1,72 +1,41 @@
-# Privacy Policy — Vesper AI
+Zásady ochrany osobných údajov – Vesper
 
-**Effective Date:** December 9, 2026  
-**Application:** Vesper AI (`https://polaris--ai.streamlit.app/`)  
-**Contact:** `radogrno@gmail.com`
+Platné od 29. decembra 2026. Prevádzkovateľ: Tomáš Grňo, Kontakt: tomasgrno1@outlook.com.
 
----
+Čo spracúvame a prečo
+Správy a prílohy, aby sme vytvorili odpoveď.
+Uložené rozhovory, pamäť a nastavenia, aby si sa k nim mohol vrátiť.
+Údaje účtu pri prihlásení (e-mail, meno, identifikátor), aby sme priradili rozhovory k tebe.
+Počty správ, kvôli limitom a štatistike, a technické záznamy o chybách.
+Spätnú väzbu, ktorú nám pošleš, vrátane e-mailu, ak ho uvedieš.
 
-## 1. Overview
+Údaje spracúvame, aby sme ti poskytli službu, ktorú používaš, a z oprávneného záujmu na jej bezpečnosti a opravách. Zdieľanie chatu správcovi je len s tvojím súhlasom.
 
-Vesper AI ("Vesper", "we", "our") is an AI workspace and productivity assistant powered by the Google Gemini API. We are committed to protecting your privacy and giving you full transparency and control over your data.
+Komu sa údaje posielajú
+Google (Gemini API) – správy a prílohy na vytvorenie odpovede, obrázku alebo prekladu.
+Auth0 a zvolená služba (Google, Microsoft, Apple, GitHub) – prihlásenie.
+Supabase – databáza s rozhovormi.
+Streamlit Community Cloud – prevádzka aplikácie.
+Poskytovateľ e-mailu (Gmail, Outlook) – doručenie spätnej väzby.
 
----
+Niektorí z nich môžu spracúvať údaje aj mimo Európskej únie, podľa vlastných podmienok.
 
-## 2. Information We Process
+Kto vidí tvoje rozhovory
 
-### A. User Prompts, Files, and Audio Input
-* **What you send:** Text messages, pasted screenshots/images, uploaded documents (`.pdf`, `.docx`, `.txt`, `.csv`, `.xlsx`, `.zip`), and optional voice recordings submitted inside the chat or studio tools.
-* **How it is used:** Submitted content is sent over encrypted HTTPS exclusively to the **Google Gemini API** (and, when explicitly enabled by you, **Google Search Grounding** or public URL fetching) in order to generate the responses, exports, and artifacts you request.
-* **No ad tracking or resale:** Vesper does **not** sell your personal data, run third-party advertising SDKs, or build behavioral ad profiles.
+Aplikácia neponúka správcovi prezeranie cudzích rozhovorov. Správca má však technický prístup k databáze. Ak cez „Poslať tento chat správcovi“ odošleš rozhovor, prečíta si jeho kópiu a uchová ju, kým ju nezmaže.
 
-### B. Chat History, Workspace Data & Local Storage
-* **Workspace Isolation:** Each browser session or authenticated user receives an isolated workspace identifier (`p_...` or `u_...`) so conversations and settings are never shared across unrelated users or accounts.
-* **Browser Vault (`IndexedDB` / `localStorage`):** When enabled, Vesper mirrors your threads, project memory, habits, and preferences locally in your own browser storage on your device so your work persists across cloud restarts.
-* **Incognito Mode:** Threads started in **Incognito** mode are kept strictly in temporary runtime memory and are **never** written to disk, database tables, or browser storage.
+Uloženie v prehliadači a cookies
 
-### C. Device Permissions (Android & Web)
-* **Internet Access (`INTERNET`, `ACCESS_NETWORK_STATE`):** Required to communicate with AI models, load the Vesper web workspace, and detect offline connectivity.
-* **Microphone (`RECORD_AUDIO` — Optional):** Requested **only** when you tap the microphone button or open Live Voice mode. Audio is never captured in the background.
-* **Camera / Photos / Files (Optional):** Accessed **only** when you explicitly choose an image or file to attach, or when you export generated files (`.pdf`, `.docx`, `.xlsx`, `.svg`, `.html`, `.json`).
+Prihlásenie používa cookie (30 dní). Neprihláseným sa môže kópia rozhovorov uložiť v prehliadači. Adresa s ?ws= dáva prístup k anonymným rozhovorom, nezdieľaj ju. Aplikácia môže zobraziť označený reklamný odkaz sponzora. Po kliknutí platia zásady jeho webu.
 
-### D. Optional API Keys
-If you enter your own Gemini API key in the sidebar, it is stored solely for your active session (or your isolated local browser vault if local sync is enabled) and is never exposed publicly.
+Ako dlho
 
----
+Rozhovory uchovávame, kým ich nezmažeš alebo nepožiadaš o zmazanie. Inkognito rozhovory sa do histórie neukladajú, na vytvorenie odpovede sa však Googlu posielajú.
 
-## 3. Third-Party Services
+Tvoje práva
 
-Vesper relies on the following core infrastructure providers to operate:
-* **Google Gemini API (Google LLC):** Processes prompts, attachments, and audio to produce AI responses ([Google Privacy Policy](https://policies.google.com/privacy)).
-* **Streamlit Community Cloud (Snowflake Inc.):** Hosts the live web application runtime ([Streamlit Privacy Notice](https://streamlit.io/privacy-policy)).
+Môžeš požiadať o prístup k údajom, ich opravu, zmazanie, prenos alebo obmedzenie a namietať proti spracúvaniu. Napíš na uvedený e-mail. Sťažnosť môžeš podať na Úrad na ochranu osobných údajov SR.
 
----
+Upozornenie
 
-## 4. Data Retention & Your Rights
-
-You are in full control of your data:
-* **Delete anytime:** Delete individual threads, clear memory entries, or click **Clear browser data** inside **Memory & Data** to wipe all locally stored browser records.
-* **Export anytime:** Download individual threads as Markdown/HTML/PDF or export your entire workspace backup as `.json`.
-* **Request removal:** If you have any questions or wish to request deletion of server-side workspace records associated with your account, contact `radogrno@gmail.com`.
-
----
-
-## 5. Children's Privacy
-
-Vesper AI is not directed to children under the age of 13 (or the minimum age required in your jurisdiction without verifiable parental consent), and we do not knowingly collect personal information from children.
-
----
-
-## 6. Changes to This Policy
-
-We may update this Privacy Policy as new features are added. Any updates will be published at this page with a revised effective date.
-
----
-
-## 🇸🇰 Súhrn v slovenčine (Zásady ochrany osobných údajov)
-
-* **Čo spracúvame:** Textové správy, obrázky, dokumenty a voliteľné hlasové vstupy, ktoré dobrovoľne odošlete do aplikácie, sa cez šifrované HTTPS posielajú výhradne do **Google Gemini API** na vygenerovanie odpovede.
-* **Žiadne reklamy ani predaj dát:** Vaše konverzácie nepredávame tretím stranám a aplikácia neobsahuje reklamné sledovače.
-* **Oddelené priestory a lokálna záloha:** Každý používateľ/prehliadač má vlastný izolovaný pracovný priestor. História sa ukladá lokálne vo vašom prehliadači (`IndexedDB`) a pri režime **Inkognito** sa neukladá vôbec nikam.
-* **Oprávnenia zariadenia:** Mikrofón a súbory sa použijú iba vtedy, keď na ne sami kliknete (hlasový vstup, priloženie súboru alebo export).
-* **Kontakt:** V prípade otázok alebo žiadosti o vymazanie dát nás kontaktujte na `radogrno@gmail.com` alebo cez sekciu **Spätná väzba** priamo v aplikácii.
+Neposielaj heslá, čísla kariet ani citlivé osobné údaje. AI sa môže mýliť.
