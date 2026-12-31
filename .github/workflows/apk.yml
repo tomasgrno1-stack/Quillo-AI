@@ -1,4 +1,4 @@
-name: Quillo APK
+name: Vesper APK
 
 on:
   workflow_dispatch:
@@ -21,23 +21,23 @@ jobs:
 
       - name: Vytvor projekt
         run: |
-          mkdir -p apk/app/src/main/java/sk/quillo/app apk/app/src/main/res/drawable-nodpi
-          cp quillo-auth0.png apk/app/src/main/res/drawable-nodpi/icon.png
+          mkdir -p apk/app/src/main/java/sk/vesper/app apk/app/src/main/res/drawable-nodpi
+          cp vesper-auth0.png apk/app/src/main/res/drawable-nodpi/icon.png
 
           cat > apk/settings.gradle <<'EOF'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-          rootProject.name = "Quillo"
+          rootProject.name = "Vesper"
           include ":app"
           EOF
 
           cat > apk/app/build.gradle <<'EOF'
           plugins { id "com.android.application" version "8.7.3" }
           android {
-              namespace "sk.quillo.app"
+              namespace "sk.vesper.app"
               compileSdk 35
               defaultConfig {
-                  applicationId "sk.quillo.app"
+                  applicationId "sk.vesper.app"
                   minSdk 24
                   targetSdk 35
                   versionCode 1
@@ -48,7 +48,7 @@ jobs:
 
           cat > apk/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <application android:label="Quillo" android:icon="@drawable/icon">
+              <application android:label="Vesper" android:icon="@drawable/icon">
                   <activity android:name=".MainActivity" android:exported="true"
                       android:theme="@android:style/Theme.NoDisplay">
                       <intent-filter>
@@ -60,8 +60,8 @@ jobs:
           </manifest>
           EOF
 
-          cat > apk/app/src/main/java/sk/quillo/app/MainActivity.java <<'EOF'
-          package sk.quillo.app;
+          cat > apk/app/src/main/java/sk/vesper/app/MainActivity.java <<'EOF'
+          package sk.vesper.app;
 
           import android.app.Activity;
           import android.content.Intent;
@@ -72,7 +72,7 @@ jobs:
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
-                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://quillo-ai.streamlit.app"));
+                  Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://vesper-ai.streamlit.app"));
                   // otvori sa ako okno v prehliadaci (Custom Tab), takze funguje aj prihlasenie cez Google
                   Bundle extras = new Bundle();
                   extras.putBinder("android.support.customtabs.extra.SESSION", null);
@@ -87,9 +87,9 @@ jobs:
       - name: Zostav APK
         run: |
           gradle -p apk :app:assembleDebug --no-daemon
-          cp apk/app/build/outputs/apk/debug/app-debug.apk Quillo.apk
+          cp apk/app/build/outputs/apk/debug/app-debug.apk Vesper.apk
 
       - name: Zverejni na stiahnutie
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "apk-${{ github.run_number }}" Quillo.apk --title "Quillo APK" --notes "Aplikacia pre Android"
+        run: gh release create "apk-${{ github.run_number }}" Vesper.apk --title "Vesper APK" --notes "Aplikacia pre Android"
