@@ -8125,6 +8125,18 @@ st.markdown(
 [data-stale="true"]{opacity:1!important;transition:none!important}
 @keyframes vesper-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 [data-testid="stMain"] [data-testid="stElementContainer"]{animation:vesper-in .22s ease-out}
+@keyframes vesper-shine{from{background-position:0% 50%}to{background-position:200% 50%}}
+.vesper-hero-title{background:linear-gradient(90deg,currentColor 0%,#2dd4bf 25%,#818cf8 50%,currentColor 75%);background-size:200% 100%;
+-webkit-background-clip:text;background-clip:text;color:#94a3b8;-webkit-text-fill-color:transparent;animation:vesper-shine 6s linear infinite}
+[data-testid="stButton"] button{transition:transform .18s ease,box-shadow .18s ease}
+[data-testid="stButton"] button:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(45,212,191,.22)}
+[data-testid="stButton"] button:active{transform:scale(.96)}
+@keyframes vesper-msg{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+[data-testid="stChatMessage"]{animation:vesper-msg .35s ease-out}
+@keyframes vesper-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+[data-testid="stSidebar"] svg[viewBox="0 0 24 24"][width="26"]{animation:vesper-float 3s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.vesper-hero-title,[data-testid="stChatMessage"],[data-testid="stSidebar"] svg{animation:none!important}
+[data-testid="stButton"] button{transition:none}[data-testid="stButton"] button:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){[data-testid="stMain"] [data-testid="stElementContainer"]{animation:none}}
 </style>""",
     unsafe_allow_html=True,
@@ -20016,7 +20028,7 @@ def render_privacy_policy_view(locale: str) -> None:
     st.markdown("---")
     st.markdown(
         """
-**Effective Date:** December 9, 2026 · **Application:** Vesper AI (`https://quillo-ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
+**Effective Date:** December 9, 2026 · **Application:** Vesper AI (`https://vesper-ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
 
 ### 1. Data You Submit (Prompts, Files & Audio)
 * Messages, pasted images, attached files (`.pdf`, `.docx`, `.txt`, `.csv`, `.xlsx`, `.zip`), and optional voice clips are transmitted over encrypted HTTPS solely to the **Google Gemini API** (and, only when you toggle it on, **Google Search Grounding** or public URL fetching) to produce your requested responses.
