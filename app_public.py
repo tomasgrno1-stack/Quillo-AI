@@ -8027,6 +8027,11 @@ def admin_panel() -> None:
     cfg = _settings()
     if cfg.get("notice"):
         st.info(cfg["notice"])
+    ad_text, ad_url = cfg.get("ad_text", ""), cfg.get("ad_url", "")
+    if ad_text and ad_url.startswith("https://"):
+        with st.sidebar:
+            st.caption("Reklama")
+            st.link_button(ad_text, ad_url, use_container_width=True)
     if not _is_admin():
         return
     with st.sidebar.expander("🛠 Admin"):
@@ -8045,7 +8050,11 @@ def admin_panel() -> None:
         per_user = st.number_input("Denný limit na jedného používateľa (0 = bez limitu)",
                                    min_value=0, value=int(cfg.get("limit_user", "0")), key="adm_limit_user")
         only_logged = st.checkbox("Písať môžu len prihlásení", value=cfg.get("only_logged") == "1", key="adm_logged")
+        ad_new = st.text_input("Reklama: text (prázdne = vypnutá)", value=ad_text, max_chars=80, key="adm_ad_text")
+        ad_link = st.text_input("Reklama: odkaz (https://…)", value=ad_url, key="adm_ad_url")
         if st.button("Uložiť", key="adm_save"):
+            _save_setting("ad_text", ad_new.strip())
+            _save_setting("ad_url", ad_link.strip())
             _save_setting("limit_user", str(int(per_user)))
             _save_setting("only_logged", "1" if only_logged else "0")
             _save_setting("notice", notice.strip())
@@ -20057,32 +20066,42 @@ def render_privacy_policy_view(locale: str) -> None:
     st.markdown("---")
     st.markdown(
         """
-**Effective Date:** December 9, 2026 · **Application:** Vesper AI (`https://vesper-ai.streamlit.app/`) · **Contact:** `radogrno@gmail.com`
+### Zásady ochrany osobných údajov – Vesper
 
-### 1. Data You Submit (Prompts, Files & Audio)
-* Messages, pasted images, attached files (`.pdf`, `.docx`, `.txt`, `.csv`, `.xlsx`, `.zip`), and optional voice clips are transmitted over encrypted HTTPS solely to the **Google Gemini API** (and, only when you toggle it on, **Google Search Grounding** or public URL fetching) to produce your requested responses.
-* Vesper does **not** sell user data, embed third-party ad trackers, or serve targeted advertising.
+Platné od 29. decembra 2026. Prevádzkovateľ: správca aplikácie Vesper, kontakt tomasgrno1@outlook.com.
 
-### 2. Workspace Isolation & Local Storage
-* **Isolated Workspaces:** Every browser session or signed-in user receives a separate workspace ID (`p_...` or `u_...`) so conversations and settings are never mixed across accounts.
-* **Local Browser Vault (`IndexedDB` / `localStorage`):** When enabled, your threads, memory notes, and preferences are mirrored locally in your browser so they survive cloud restarts.
-* **Incognito Mode:** Incognito threads live strictly in temporary memory and are **never** written to disk, database, or browser storage.
+#### Čo spracúvame a prečo
+- **Správy a prílohy**, aby sme vytvorili odpoveď.
+- **Uložené rozhovory, pamäť a nastavenia**, aby si sa k nim mohol vrátiť.
+- **Údaje účtu pri prihlásení** (e-mail, meno, identifikátor), aby sme priradili rozhovory k tebe.
+- **Počty správ**, kvôli limitom a štatistike, a technické záznamy o chybách.
+- **Spätnú väzbu**, ktorú nám pošleš, vrátane e-mailu, ak ho uvedieš.
 
-### 3. Optional Device Permissions (Web & Android)
-* **Internet (`INTERNET`, `ACCESS_NETWORK_STATE`):** Used to connect to AI models and detect offline state cleanly.
-* **Microphone (`RECORD_AUDIO` — optional):** Accessed **only** when you explicitly tap voice recording or Live Voice mode.
-* **Files / Camera (optional):** Accessed **only** when you upload an attachment or export generated documents.
+Údaje spracúvame, aby sme ti poskytli službu, ktorú používaš, a z oprávneného záujmu na jej bezpečnosti a opravách. Zdieľanie chatu správcovi je len s tvojím súhlasom.
 
-### 4. Deletion & Your Rights
-* You can delete individual threads anytime, clear your local browser vault in **Memory & Data → Clear browser data**, export full `.json` backups, or request removal of server-side workspace records via `radogrno@gmail.com`.
+#### Komu sa údaje posielajú
+- **Google (Gemini API)** – správy a prílohy na vytvorenie odpovede, obrázku alebo prekladu.
+- **Auth0** a zvolená služba (Google, Microsoft, Apple, GitHub) – prihlásenie.
+- **Supabase** – databáza s rozhovormi.
+- **Streamlit Community Cloud** – prevádzka aplikácie.
+- **Poskytovateľ e-mailu (Gmail, Outlook)** – doručenie spätnej väzby.
 
----
+Niektorí z nich môžu spracúvať údaje aj mimo Európskej únie, podľa vlastných podmienok.
 
-### 🇸🇰 Súhrn v slovenčine
-* **Čo spracúvame:** Iba texty, súbory a hlasové vstupy, ktoré dobrovoľne odošlete do chatu — cez šifrované HTTPS idú do **Google Gemini API** na vygenerovanie odpovede.
-* **Žiadne reklamy ani sledovanie:** Dáta nepredávame a v aplikácii nie sú reklamné SDK.
-* **Oddelené účty & Inkognito:** Priestory používateľov sú prísne oddelené a režim **Inkognito** sa nikam neukladá.
-* **Kontakt pre Google Play / ochranu údajov:** `radogrno@gmail.com`
+#### Kto vidí tvoje rozhovory
+Aplikácia neponúka správcovi prezeranie cudzích rozhovorov. Správca má však technický prístup k databáze. Ak cez „Poslať tento chat správcovi“ odošleš rozhovor, prečíta si jeho kópiu a uchová ju, kým ju nezmaže.
+
+#### Uloženie v prehliadači a cookies
+Prihlásenie používa cookie (30 dní). Neprihláseným sa môže kópia rozhovorov uložiť v prehliadači. Adresa s `?ws=` dáva prístup k anonymným rozhovorom, nezdieľaj ju. Aplikácia môže zobraziť označený reklamný odkaz sponzora. Po kliknutí platia zásady jeho webu.
+
+#### Ako dlho
+Rozhovory uchovávame, kým ich nezmažeš alebo nepožiadaš o zmazanie. Inkognito rozhovory sa do histórie neukladajú, na vytvorenie odpovede sa však Googlu posielajú.
+
+#### Tvoje práva
+Môžeš požiadať o prístup k údajom, ich opravu, zmazanie, prenos alebo obmedzenie a namietať proti spracúvaniu. Napíš na uvedený e-mail. Sťažnosť môžeš podať na Úrad na ochranu osobných údajov SR.
+
+#### Upozornenie
+Neposielaj heslá, čísla kariet ani citlivé osobné údaje. AI sa môže mýliť.
 """
     )
 
