@@ -8165,6 +8165,14 @@ st.markdown(
 [data-stale="true"]{opacity:1!important;transition:none!important}
 @keyframes vesper-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 [data-testid="stMain"] [data-testid="stElementContainer"]{animation:vesper-in .22s ease-out}
+[data-testid="stMain"]{background-image:radial-gradient(ellipse 60% 45% at 15% 0%,rgba(45,212,191,.16),transparent),
+radial-gradient(ellipse 55% 40% at 90% 10%,rgba(129,140,248,.18),transparent),radial-gradient(ellipse 60% 35% at 50% 100%,rgba(244,114,182,.10),transparent)}
+[data-testid="stSidebar"]{background-image:linear-gradient(180deg,rgba(45,212,191,.12),rgba(129,140,248,.06) 45%,transparent)}
+[data-testid="stButton"] button:hover{border-color:#818cf8!important}
+[data-testid="stBaseButton-primary"]{background-image:linear-gradient(100deg,#0f766e,#4f46e5)!important;border:0!important;color:#fff!important}
+.st-key-hero_send_btn button{background-image:linear-gradient(135deg,#2dd4bf,#818cf8)!important;border:0!important}
+[class*="st-key-pop_"] button{border-left:4px solid #2dd4bf!important}
+[class*="st-key-pop_"]:nth-of-type(even) button{border-left-color:#f472b6!important}
 @keyframes vesper-shine{from{background-position:0% 50%}to{background-position:200% 50%}}
 .vesper-hero-title{background:linear-gradient(90deg,currentColor 0%,#2dd4bf 25%,#818cf8 50%,currentColor 75%);background-size:200% 100%;
 -webkit-background-clip:text;background-clip:text;color:#94a3b8;-webkit-text-fill-color:transparent;animation:vesper-shine 6s linear infinite}
