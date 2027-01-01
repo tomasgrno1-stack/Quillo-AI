@@ -694,6 +694,9 @@ SPEECH_LANG_TAGS: Dict[str, str] = {
 
 I18N: Dict[str, Dict[str, str]] = {
     "sk": {
+        "x_morning": "🌅 Dobré ráno",
+        "x_day": "☀️ Dobrý deň",
+        "x_evening": "🌙 Dobrý večer",
         "x_chats": "Rozhovory",
         "x_all": "Zobraziť všetky nástroje a šablóny",
         "x_settings": "⚙️ Nastavenia",
@@ -1194,6 +1197,9 @@ I18N: Dict[str, Dict[str, str]] = {
         "offline_dismiss": "Pokračovať v čítaní",
     },
     "en": {
+        "x_morning": "🌅 Good morning",
+        "x_day": "☀️ Good afternoon",
+        "x_evening": "🌙 Good evening",
         "x_chats": "Chats",
         "x_all": "Show all tools and templates",
         "x_settings": "⚙️ Settings",
@@ -6122,6 +6128,19 @@ def ux(key: str) -> str:
     return get_i18n(st.session_state.get("vesper_prefs", {}).get("locale", "sk")).get(key, key)
 
 
+def greeting_text() -> str:
+    """Pozdrav podla casu na Slovensku."""
+    from datetime import datetime
+    try:
+        from zoneinfo import ZoneInfo
+
+        hour = datetime.now(ZoneInfo("Europe/Bratislava")).hour
+    except Exception:
+        hour = datetime.now().hour
+    key = "x_morning" if 4 <= hour < 10 else "x_day" if 10 <= hour < 18 else "x_evening"
+    return ux(key)
+
+
 def get_all_persona_keys() -> List[str]:
     """Vráti zoznam vstavaných aj používateľom vytvorených rolí."""
     custom_p = st.session_state.get("vesper_custom_personas", {})
@@ -8182,6 +8201,8 @@ background-color:rgba(100,116,139,.12)!important;border-radius:12px!important}
 [data-testid="stExpander"] summary:hover{color:#2dd4bf}
 button[data-baseweb="tab"]{border-radius:8px 8px 0 0;padding-left:12px;padding-right:12px}
 *{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.45) transparent}
+[data-testid="stChatMessage"]{border-radius:18px;padding:14px 16px;border:1px solid rgba(100,116,139,.18)}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){background:linear-gradient(120deg,rgba(45,212,191,.12),rgba(129,140,248,.12))}
 @keyframes vesper-shine{from{background-position:0% 50%}to{background-position:200% 50%}}
 .vesper-hero-title{background:linear-gradient(90deg,currentColor 0%,#2dd4bf 25%,#818cf8 50%,currentColor 75%);background-size:200% 100%;
 -webkit-background-clip:text;background-clip:text;color:#94a3b8;-webkit-text-fill-color:transparent;animation:vesper-shine 6s linear infinite}
@@ -22357,6 +22378,7 @@ def main() -> None:
         if not messages and not has_pending_turn:
             st.markdown("<div style='height: 18vh;'></div>", unsafe_allow_html=True)
             st.markdown(
+                f"<div style='text-align:center;opacity:.75;font-size:1.05rem'>{greeting_text()}</div>"
                 f"<h1 class='vesper-hero-title'>{t['welcome_title']}</h1>",
                 unsafe_allow_html=True,
             )
