@@ -7933,7 +7933,6 @@ def create_new_thread(persona_id: str = "architect", locale: str = "sk", incogni
     st.session_state.vesper_active_view = "chat"
     if not incognito:
         _write_query_params(get_active_workspace_id(), tid)
-        save_workspace_to_db()
     return tid
 
 
@@ -8040,9 +8039,14 @@ def admin_panel() -> None:
         return
     with st.sidebar.expander("🛠 Admin"):
         try:
-            total, active = _admin_sql(
-                "SELECT COUNT(*), COALESCE(SUM(CASE WHEN updated_at > ? THEN 1 ELSE 0 END), 0) FROM vesper_workspaces",
-                (time.time() - 86400,))[0]
+            cached_adm = st.session_state.get("vesper_admin_stats")
+            if cached_adm and time.time() - cached_adm[0] < 60:
+                total, active = cached_adm[1]
+            else:
+                total, active = _admin_sql(
+                    "SELECT COUNT(*), COALESCE(SUM(CASE WHEN updated_at > ? THEN 1 ELSE 0 END), 0) FROM vesper_workspaces",
+                    (time.time() - 86400,))[0]
+                st.session_state["vesper_admin_stats"] = (time.time(), (total, active))
             st.caption(f"Priestory: {total} · aktívne za 24 h: {active} · "
                        f"správy dnes: {cfg.get('count_' + time.strftime('%Y-%m-%d'), '0')}")
         except Exception as exc:
@@ -8088,12 +8092,17 @@ def admin_panel() -> None:
                     st.session_state.pop("vesper_admin_cfg", None)
                     st.rerun()
         st.caption("Kontrola nastavení")
-        checks = {
-            "Externá databáza": bool(_database_url()),
-            "Gemini kľúč": bool(get_all_gemini_api_keys()),
-            "E-mail (SMTP)": all(k in st.secrets for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS")),
-            "Prihlásenie": "auth" in st.secrets,
-        }
+        cached_chk = st.session_state.get("vesper_admin_checks")
+        if cached_chk and time.time() - cached_chk[0] < 30:
+            checks = cached_chk[1]
+        else:
+            checks = {
+                "Externá databáza": bool(_database_url()),
+                "Gemini kľúč": bool(get_all_gemini_api_keys()),
+                "E-mail (SMTP)": all(k in st.secrets for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASS")),
+                "Prihlásenie": "auth" in st.secrets,
+            }
+            st.session_state["vesper_admin_checks"] = (time.time(), checks)
         st.markdown("  \n".join(f"{'✅' if ok else '❌'} {name}" for name, ok in checks.items()))
 
 
@@ -8166,7 +8175,7 @@ st.markdown(
     """<style>
 [data-stale="true"]{opacity:1!important;transition:none!important}
 @keyframes vesper-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-[data-testid="stMain"] [data-testid="stElementContainer"]{animation:vesper-in .22s ease-out}
+[data-testid="stMain"] [data-testid="stElementContainer"]{animation:vesper-in .10s ease-out}
 [data-testid="stMain"]{background-image:radial-gradient(ellipse 60% 45% at 15% 0%,rgba(45,212,191,.16),transparent),
 radial-gradient(ellipse 55% 40% at 90% 10%,rgba(129,140,248,.18),transparent),radial-gradient(ellipse 60% 35% at 50% 100%,rgba(244,114,182,.10),transparent)}
 [data-testid="stSidebar"]{background-image:linear-gradient(180deg,rgba(45,212,191,.12),rgba(129,140,248,.06) 45%,transparent)}
@@ -8243,7 +8252,7 @@ border:1.5px solid transparent!important}
 [data-testid="stButton"] button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(45,212,191,.22)}
 [data-testid="stButton"] button:active{transform:scale(.96)}
 @keyframes vesper-msg{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-[data-testid="stChatMessage"]{animation:vesper-msg .35s ease-out}
+[data-testid="stChatMessage"]{animation:vesper-msg .12s ease-out}
 @keyframes vesper-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 [data-testid="stSidebar"] svg[viewBox="0 0 24 24"][width="26"]{animation:vesper-float 3s ease-in-out infinite}
 @media (max-width:640px){
@@ -9993,13 +10002,9 @@ def sync_browser_vault(locale: str) -> None:
     force_push = bool(st.session_state.pop("vesper_browser_force_push", False))
     if sync_enabled and (has_content or force_push):
         threads_map = st.session_state.get("vesper_threads", {})
-        active_tid = st.session_state.get("vesper_active_thread", "")
-        active_msgs = threads_map.get(active_tid, {}).get("messages", []) if isinstance(threads_map.get(active_tid), dict) else []
         state_sig = (
             st.session_state.get("vesper_last_saved_at"),
-            active_tid,
             len(threads_map),
-            len(active_msgs),
             len(st.session_state.get("vesper_knowledge", [])),
             str(prefs.get("model", "")),
             str(prefs.get("locale", "")),
@@ -14125,7 +14130,6 @@ def render_sidebar(locale: str) -> Optional[Any]:
                     st.session_state.vesper_active_view = "chat"
                     if not is_incog:
                         _write_query_params(get_active_workspace_id(), tid)
-                        save_workspace_to_db()
                     st.rerun()
             with c_pin:
                 if st.button(
@@ -18781,163 +18785,75 @@ def render_prompt_library_view(locale: str) -> None:
                 st.rerun()
         return
 
-    cat_create, cat_docs, cat_strategy, cat_auto = st.tabs(
-        [t["pl_cat_create"], t["pl_cat_docs"], t["pl_cat_strategy"], t["pl_cat_auto"]]
-    )
-    with cat_create:
-        tab_tpl, tab_wf, tab_slides, tab_vidgen, tab_reply, tab_invoice, tab_social, tab_uiclone, tab_mindmap, tab_moodboard, tab_games, tab_coldseq, tab_audiolab, tab_qrstudio, tab_teleprompter, tab_thumbnail, tab_songwriter, tab_formbuilder, tab_emailsig = st.tabs(
-            [t["pl_tab_templates"], t["pl_tab_workflows"], t["pl_tab_slides"], t["pl_tab_vidgen"], t["pl_tab_reply"],
-             t["pl_tab_invoice"], t["pl_tab_social"], t["pl_tab_uiclone"], t["pl_tab_mindmap"],
-             t["pl_tab_moodboard"], t["pl_tab_games"], t["pl_tab_coldseq"], t["pl_tab_audiolab"], t["pl_tab_qrstudio"],
-             t["pl_tab_teleprompter"], t["pl_tab_thumbnail"], t["pl_tab_songwriter"], t["pl_tab_formbuilder"], t["pl_tab_emailsig"]]
+    _pl_cats = [
+        (t["pl_cat_create"], [
+            ("pl_tab_templates", None), ("pl_tab_workflows", None),
+            ("pl_tab_slides", _render_pl_tab_slides), ("pl_tab_vidgen", _render_pl_tab_vidgen),
+            ("pl_tab_reply", _render_pl_tab_reply), ("pl_tab_invoice", _render_pl_tab_invoice),
+            ("pl_tab_social", _render_pl_tab_social), ("pl_tab_uiclone", _render_pl_tab_uiclone),
+            ("pl_tab_mindmap", _render_pl_tab_mindmap), ("pl_tab_moodboard", _render_pl_tab_moodboard),
+            ("pl_tab_games", _render_pl_tab_games), ("pl_tab_coldseq", _render_pl_tab_coldseq),
+            ("pl_tab_audiolab", _render_pl_tab_audiolab), ("pl_tab_qrstudio", _render_pl_tab_qrstudio),
+            ("pl_tab_teleprompter", _render_pl_tab_teleprompter), ("pl_tab_thumbnail", _render_pl_tab_thumbnail),
+            ("pl_tab_songwriter", _render_pl_tab_songwriter), ("pl_tab_formbuilder", _render_pl_tab_formbuilder),
+            ("pl_tab_emailsig", _render_pl_tab_emailsig),
+        ]),
+        (t["pl_cat_docs"], [
+            ("pl_tab_clipsolve", _render_pl_tab_clipsolve), ("pl_tab_factcheck", _render_pl_tab_factcheck),
+            ("pl_tab_diff", None), ("pl_tab_translate", None), ("pl_tab_audit", None),
+            ("pl_tab_bi", _render_pl_tab_bi), ("pl_tab_meeting", _render_pl_tab_meeting),
+            ("pl_tab_watch", _render_pl_tab_watch), ("pl_tab_receipts", _render_pl_tab_receipts),
+            ("pl_tab_research", _render_pl_tab_research), ("pl_tab_video", _render_pl_tab_video),
+            ("pl_tab_coderev", _render_pl_tab_coderev), ("pl_tab_scam", _render_pl_tab_scam),
+            ("pl_tab_academic", _render_pl_tab_academic), ("pl_tab_datacleaner", _render_pl_tab_datacleaner),
+            ("pl_tab_devtools", _render_pl_tab_devtools), ("pl_tab_audiobook", _render_pl_tab_audiobook),
+        ]),
+        (t["pl_cat_strategy"], [
+            ("pl_tab_roundtable", _render_pl_tab_roundtable), ("pl_tab_planner", _render_pl_tab_planner),
+            ("pl_tab_decision", _render_pl_tab_decision), ("pl_tab_briefing", None),
+            ("pl_tab_finlab", _render_pl_tab_finlab), ("pl_tab_travel", _render_pl_tab_travel),
+            ("pl_tab_career", _render_pl_tab_career), ("pl_tab_cvstudio", _render_pl_tab_cvstudio),
+            ("pl_tab_shop", _render_pl_tab_shop), ("pl_tab_legal", _render_pl_tab_legal),
+            ("pl_tab_markets", _render_pl_tab_markets), ("pl_tab_tax2026", _render_pl_tab_tax2026),
+            ("pl_tab_newspaper", _render_pl_tab_newspaper), ("pl_tab_negotiation", _render_pl_tab_negotiation),
+            ("pl_tab_floorplan", _render_pl_tab_floorplan), ("pl_tab_tripcalc", _render_pl_tab_tripcalc),
+        ]),
+        (t["pl_cat_auto"], [
+            ("pl_tab_habits", _render_pl_tab_habits), ("pl_tab_fridge", _render_pl_tab_fridge),
+            ("pl_tab_autohome", _render_pl_tab_autohome), ("pl_tab_study", _render_pl_tab_study),
+            ("pl_tab_pipeline", _render_pl_tab_pipeline), ("pl_tab_digest", _render_pl_tab_digest),
+            ("pl_tab_roleplay", _render_pl_tab_roleplay), ("pl_tab_langsim", _render_pl_tab_langsim),
+            ("pl_tab_podcast", _render_pl_tab_podcast), ("pl_tab_snapshot", _render_pl_tab_snapshot),
+            ("pl_tab_timecapsule", _render_pl_tab_timecapsule), ("pl_tab_fitness", _render_pl_tab_fitness),
+            ("pl_tab_pwdaudit", _render_pl_tab_pwdaudit), ("pl_tab_pockettravel", _render_pl_tab_pockettravel),
+            ("pl_tab_gifts", _render_pl_tab_gifts),
+        ]),
+    ]
+    _pl_c1, _pl_c2 = st.columns([1.2, 2.0])
+    with _pl_c1:
+        _cat_idx = st.selectbox(
+            "Category",
+            options=list(range(len(_pl_cats))),
+            format_func=lambda i: _pl_cats[i][0],
+            label_visibility="collapsed",
+            key="pl_fast_cat_sel",
         )
-    with cat_docs:
-        tab_clipsolve, tab_factcheck, tab_diff, tab_trans, tab_audit, tab_bi, tab_meeting, tab_watch, tab_receipts, tab_research, tab_video, tab_coderev, tab_scam, tab_academic, tab_datacleaner, tab_devtools, tab_audiobook = st.tabs(
-            [t["pl_tab_clipsolve"], t["pl_tab_factcheck"], t["pl_tab_diff"], t["pl_tab_translate"], t["pl_tab_audit"], t["pl_tab_bi"],
-             t["pl_tab_meeting"], t["pl_tab_watch"], t["pl_tab_receipts"], t["pl_tab_research"],
-             t["pl_tab_video"], t["pl_tab_coderev"], t["pl_tab_scam"], t["pl_tab_academic"],
-             t["pl_tab_datacleaner"], t["pl_tab_devtools"], t["pl_tab_audiobook"]]
+    _cat_items = _pl_cats[_cat_idx][1]
+    with _pl_c2:
+        _tool_key, _tool_fn = st.selectbox(
+            "Tool",
+            options=_cat_items,
+            format_func=lambda pair: t.get(pair[0], pair[0]),
+            label_visibility="collapsed",
+            key=f"pl_fast_tool_sel_{_cat_idx}",
         )
-    with cat_strategy:
-        tab_roundtable, tab_planner, tab_decision, tab_brief, tab_finlab, tab_travel, tab_career, tab_cvstudio, tab_shop, tab_legal, tab_markets, tab_tax2026, tab_newspaper, tab_negotiation, tab_floorplan, tab_tripcalc = st.tabs(
-            [t["pl_tab_roundtable"], t["pl_tab_planner"], t["pl_tab_decision"], t["pl_tab_briefing"],
-             t["pl_tab_finlab"], t["pl_tab_travel"], t["pl_tab_career"], t["pl_tab_cvstudio"], t["pl_tab_shop"],
-             t["pl_tab_legal"], t["pl_tab_markets"], t["pl_tab_tax2026"],
-             t["pl_tab_newspaper"], t["pl_tab_negotiation"], t["pl_tab_floorplan"], t["pl_tab_tripcalc"]]
-        )
-    with cat_auto:
-        tab_habits, tab_fridge, tab_autohome, tab_study, tab_pipeline, tab_digest, tab_roleplay, tab_langsim, tab_podcast, tab_snapshot, tab_timecapsule, tab_fitness, tab_pwdaudit, tab_pockettravel, tab_gifts = st.tabs(
-            [t["pl_tab_habits"], t["pl_tab_fridge"], t["pl_tab_autohome"], t["pl_tab_study"], t["pl_tab_pipeline"], t["pl_tab_digest"], t["pl_tab_roleplay"],
-             t["pl_tab_langsim"], t["pl_tab_podcast"], t["pl_tab_snapshot"],
-             t["pl_tab_timecapsule"], t["pl_tab_fitness"], t["pl_tab_pwdaudit"], t["pl_tab_pockettravel"], t["pl_tab_gifts"]]
-        )
-
-    with tab_slides:
-        _render_pl_tab_slides(t, locale)
-    with tab_vidgen:
-        _render_pl_tab_vidgen(t, locale)
-    with tab_reply:
-        _render_pl_tab_reply(t, locale)
-    with tab_invoice:
-        _render_pl_tab_invoice(t, locale)
-    with tab_social:
-        _render_pl_tab_social(t, locale)
-    with tab_uiclone:
-        _render_pl_tab_uiclone(t, locale)
-    with tab_mindmap:
-        _render_pl_tab_mindmap(t, locale)
-    with tab_moodboard:
-        _render_pl_tab_moodboard(t, locale)
-    with tab_games:
-        _render_pl_tab_games(t, locale)
-    with tab_coldseq:
-        _render_pl_tab_coldseq(t, locale)
-    with tab_bi:
-        _render_pl_tab_bi(t, locale)
-    with tab_meeting:
-        _render_pl_tab_meeting(t, locale)
-    with tab_watch:
-        _render_pl_tab_watch(t, locale)
-    with tab_receipts:
-        _render_pl_tab_receipts(t, locale)
-    with tab_research:
-        _render_pl_tab_research(t, locale)
-    with tab_video:
-        _render_pl_tab_video(t, locale)
-    with tab_coderev:
-        _render_pl_tab_coderev(t, locale)
-    with tab_scam:
-        _render_pl_tab_scam(t, locale)
-    with tab_academic:
-        _render_pl_tab_academic(t, locale)
-    with tab_roundtable:
-        _render_pl_tab_roundtable(t, locale)
-    with tab_planner:
-        _render_pl_tab_planner(t, locale)
-    with tab_decision:
-        _render_pl_tab_decision(t, locale)
-    with tab_finlab:
-        _render_pl_tab_finlab(t, locale)
-    with tab_travel:
-        _render_pl_tab_travel(t, locale)
-    with tab_career:
-        _render_pl_tab_career(t, locale)
-    with tab_shop:
-        _render_pl_tab_shop(t, locale)
-    with tab_legal:
-        _render_pl_tab_legal(t, locale)
-    with tab_markets:
-        _render_pl_tab_markets(t, locale)
-    with tab_tax2026:
-        _render_pl_tab_tax2026(t, locale)
-    with tab_study:
-        _render_pl_tab_study(t, locale)
-    with tab_pipeline:
-        _render_pl_tab_pipeline(t, locale)
-    with tab_digest:
-        _render_pl_tab_digest(t, locale)
-    with tab_roleplay:
-        _render_pl_tab_roleplay(t, locale)
-    with tab_langsim:
-        _render_pl_tab_langsim(t, locale)
-    with tab_podcast:
-        _render_pl_tab_podcast(t, locale)
-    with tab_snapshot:
-        _render_pl_tab_snapshot(t, locale)
-    with tab_clipsolve:
-        _render_pl_tab_clipsolve(t, locale)
-    with tab_factcheck:
-        _render_pl_tab_factcheck(t, locale)
-    with tab_cvstudio:
-        _render_pl_tab_cvstudio(t, locale)
-    with tab_fridge:
-        _render_pl_tab_fridge(t, locale)
-    with tab_autohome:
-        _render_pl_tab_autohome(t, locale)
-    with tab_audiolab:
-        _render_pl_tab_audiolab(t, locale)
-    with tab_qrstudio:
-        _render_pl_tab_qrstudio(t, locale)
-    with tab_habits:
-        _render_pl_tab_habits(t, locale)
-    with tab_teleprompter:
-        _render_pl_tab_teleprompter(t, locale)
-    with tab_thumbnail:
-        _render_pl_tab_thumbnail(t, locale)
-    with tab_songwriter:
-        _render_pl_tab_songwriter(t, locale)
-    with tab_formbuilder:
-        _render_pl_tab_formbuilder(t, locale)
-    with tab_emailsig:
-        _render_pl_tab_emailsig(t, locale)
-    with tab_datacleaner:
-        _render_pl_tab_datacleaner(t, locale)
-    with tab_devtools:
-        _render_pl_tab_devtools(t, locale)
-    with tab_audiobook:
-        _render_pl_tab_audiobook(t, locale)
-    with tab_newspaper:
-        _render_pl_tab_newspaper(t, locale)
-    with tab_negotiation:
-        _render_pl_tab_negotiation(t, locale)
-    with tab_floorplan:
-        _render_pl_tab_floorplan(t, locale)
-    with tab_tripcalc:
-        _render_pl_tab_tripcalc(t, locale)
-    with tab_timecapsule:
-        _render_pl_tab_timecapsule(t, locale)
-    with tab_fitness:
-        _render_pl_tab_fitness(t, locale)
-    with tab_pwdaudit:
-        _render_pl_tab_pwdaudit(t, locale)
-    with tab_pockettravel:
-        _render_pl_tab_pockettravel(t, locale)
-    with tab_gifts:
-        _render_pl_tab_gifts(t, locale)
+    if _tool_fn is not None:
+        _tool_fn(t, locale)
+        return
 
     lang_key = "sk" if locale == "sk" else "en"
 
-    with tab_tpl:
+    if _tool_key == "pl_tab_templates":
         c_search, c_cat = st.columns([2, 1])
         with c_search:
             q = st.text_input(
@@ -19010,7 +18926,7 @@ def render_prompt_library_view(locale: str) -> None:
                             st.session_state.vesper_active_view = "chat"
                             st.rerun()
 
-    with tab_wf:
+    if _tool_key == "pl_tab_workflows":
         custom_wfs = st.session_state.get("vesper_custom_workflows", [])
         all_wfs = list(BUILTIN_WORKFLOWS) + list(custom_wfs)
 
@@ -19095,7 +19011,7 @@ def render_prompt_library_view(locale: str) -> None:
                                 save_workspace_to_db()
                                 st.rerun()
 
-    with tab_diff:
+    if _tool_key == "pl_tab_diff":
         d_col_a, d_col_b = st.columns(2)
         with d_col_a:
             up_a = st.file_uploader(
@@ -19184,7 +19100,7 @@ def render_prompt_library_view(locale: str) -> None:
             if st.session_state.get("vesper_diff_ai_result"):
                 st.markdown(st.session_state["vesper_diff_ai_result"])
 
-    with tab_trans:
+    if _tool_key == "pl_tab_translate":
         st.caption(t["trans_desc"])
         up_tr = st.file_uploader(
             t["trans_upload_lbl"],
@@ -19348,7 +19264,7 @@ def render_prompt_library_view(locale: str) -> None:
                     key="dl_trans_docx",
                 )
 
-    with tab_audit:
+    if _tool_key == "pl_tab_audit":
         st.caption(t["audit_doc_desc"])
         up_aud = st.file_uploader(
             t["audit_doc_up_lbl"],
@@ -19458,7 +19374,7 @@ def render_prompt_library_view(locale: str) -> None:
                     key="dl_audit_md",
                 )
 
-    with tab_brief:
+    if _tool_key == "pl_tab_briefing":
         st.caption(t["brief_desc"])
         brief_items = st.session_state.setdefault("vesper_briefing_items", [])
         if st.button(t["brief_run_btn"], type="primary", use_container_width=True, key="btn_run_briefing"):
@@ -20409,7 +20325,10 @@ _COMMAND_PALETTE_STUDIOS: List[Tuple[str, str, str]] = [
 
 
 def _inject_runtime_helpers(locale: str) -> None:
-    """Vloží neblokujúce fonty, Ctrl+K skratku a sledovanie offline stavu v jednom ľahkom iframe."""
+    """Vloží neblokujúce fonty, Ctrl+K skratku a sledovanie offline stavu (iba raz za reláciu/jazyk)."""
+    if st.session_state.get("vesper_runtime_helpers_locale") == locale:
+        return
+    st.session_state["vesper_runtime_helpers_locale"] = locale
     t = get_i18n(locale)
     labels_json = json.dumps(
         {
@@ -22593,10 +22512,32 @@ def main() -> None:
                         key="vesper_hero_file_uploader",
                     )
         else:
-            # Výpis správ vo vlákne
+            # Výpis správ vo vlákne (rýchle načítanie: pri dlhých chatoch najprv posledných 20 správ)
             running_art_offset = 0
             supports_audio_autoplay = "autoplay" in inspect.signature(st.audio).parameters
-            for m_idx, msg in enumerate(messages):
+            _show_all_key = f"vesper_show_all_msgs_{active_id}"
+            _max_initial_msgs = 20
+            _start_idx = 0
+            if len(messages) > _max_initial_msgs and not st.session_state.get(_show_all_key, False):
+                _start_idx = len(messages) - _max_initial_msgs
+                _more_lbl = (
+                    f"⬆️ Show older messages ({_start_idx})"
+                    if locale == "en"
+                    else f"⬆️ Zobrazit starší zprávy ({_start_idx})"
+                    if locale == "cs"
+                    else f"⬆️ Zobraziť staršie správy ({_start_idx})"
+                )
+                if st.button(_more_lbl, use_container_width=True, key=f"btn_more_msgs_{active_id}"):
+                    st.session_state[_show_all_key] = True
+                    st.rerun()
+                for _skip_i in range(_start_idx):
+                    _sm = messages[_skip_i]
+                    if _sm.get("role") != "user":
+                        running_art_offset += len(
+                            extract_artifacts_from_text(_sm.get("content", ""), msg_id=_sm.get("id", f"m{_skip_i}"))
+                        )
+            for m_idx in range(_start_idx, len(messages)):
+                msg = messages[m_idx]
                 is_user = msg.get("role") == "user"
                 msg_content = msg.get("content", "")
                 msg_uid = msg.get("id", f"m{m_idx}")
