@@ -12043,7 +12043,14 @@ def _today_note() -> str:
         now = datetime.now(ZoneInfo("Europe/Bratislava"))
     except Exception:
         now = datetime.now()
-    return (f"Dnešný dátum je {now.day}. {now.month}. {now.year}, čas {now:%H:%M} (Slovensko). "
+    try:
+        creator = str(st.secrets["CREATOR_NAME"]).strip() if "CREATOR_NAME" in st.secrets else ""
+    except Exception:
+        creator = ""
+    who = (f"Si Vesper, AI asistent v aplikácii, ktorú vytvoril {creator or 'nezávislý vývojár aplikácie Vesper'}. "
+           "Na otázku, kto ťa vytvoril, odpovedz stručne: appku Vesper vytvoril on a na odpovede používa model Gemini od Googlu. "
+           "Netvrď, že model natrénoval tvorca appky. ")
+    return who + (f"Dnešný dátum je {now.day}. {now.month}. {now.year}, čas {now:%H:%M} (Slovensko). "
             "Pri výpočtoch s dátumami vychádzaj z tohto údaju. Dátum a čas spomeň len na otázku alebo keď je to potrebné. "
             "Always reply in the language of the user's latest message, unless they ask for another one. If they write in a dialect, slang or without diacritics, understand it and, when you can do it naturally, answer in the same dialect and tone; if unsure of the dialect, use the standard form of that language instead of imitating it badly.")
 
@@ -22367,7 +22374,52 @@ def main() -> None:
             with hero_center:
                 with st.container(border=True):
                     st.markdown("<span class='vesper-pill-hook' style='display:none;'></span>", unsafe_allow_html=True)
-                    st.markdown("<style>.st-key-hero_send_btn button{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#06201d!important}</style>", unsafe_allow_html=True)
+                    st.markdown(
+                        "<style>"
+                        "div[data-testid='stVerticalBlockBorderWrapper']:has(.vesper-pill-hook),"
+                        "div[data-testid='stVerticalBlock']:has(> [data-testid='stElementContainer'] .vesper-pill-hook){"
+                        "background:linear-gradient(100deg,#0f766e,#4f46e5)!important;"
+                        "border:1px solid rgba(255,255,255,0.22)!important;"
+                        "border-radius:16px!important;"
+                        "}"
+                        ".st-key-hero_prompt_input [data-baseweb='input']{"
+                        "background:linear-gradient(100deg,#0f766e,#4f46e5)!important;"
+                        "border:1px solid rgba(255,255,255,0.35)!important;"
+                        "border-radius:12px!important;"
+                        "}"
+                        ".st-key-hero_prompt_input [data-baseweb='base-input']{"
+                        "background:transparent!important;"
+                        "border:none!important;"
+                        "}"
+                        ".st-key-hero_prompt_input [data-baseweb='input']:focus-within{"
+                        "box-shadow:0 0 0 2px rgba(255,255,255,0.65)!important;"
+                        "}"
+                        ".st-key-hero_prompt_input input{"
+                        "background:transparent!important;"
+                        "color:#ffffff!important;"
+                        "caret-color:#ffffff!important;"
+                        "}"
+                        ".st-key-hero_prompt_input input::placeholder{"
+                        "color:rgba(255,255,255,0.85)!important;"
+                        "}"
+                        ".st-key-hero_send_btn button{"
+                        "background:linear-gradient(100deg,#0f766e,#4f46e5)!important;"
+                        "border:1px solid rgba(255,255,255,0.35)!important;"
+                        "color:#ffffff!important;"
+                        "}"
+                        ".st-key-hero_send_btn button:hover{"
+                        "filter:brightness(1.12)!important;"
+                        "border-color:rgba(255,255,255,0.6)!important;"
+                        "}"
+                        "div[data-testid='stVerticalBlockBorderWrapper']:has(.vesper-pill-hook) button[data-testid='stPopoverButton'],"
+                        "div[data-testid='stVerticalBlock']:has(> [data-testid='stElementContainer'] .vesper-pill-hook) button[data-testid='stPopoverButton']{"
+                        "background:rgba(15,23,42,0.28)!important;"
+                        "border:1px solid rgba(255,255,255,0.28)!important;"
+                        "color:#ffffff!important;"
+                        "}"
+                        "</style>",
+                        unsafe_allow_html=True,
+                    )
                     c_inp = st.container()
                     c_plus, c_menu, _, c_send = st.columns([1.05, 1.05, 5.9, 0.78])
                     with c_plus:
