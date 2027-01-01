@@ -694,6 +694,7 @@ SPEECH_LANG_TAGS: Dict[str, str] = {
 
 I18N: Dict[str, Dict[str, str]] = {
     "sk": {
+        "x_chats": "Rozhovory",
         "x_all": "Zobraziť všetky nástroje a šablóny",
         "x_settings": "⚙️ Nastavenia",
         "x_more": "⋯ Ďalšie",
@@ -1048,7 +1049,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Logo/ukážka pre vytiahnutie farieb (nepovinné)",
         "brand_extract_btn": "🎨 Vytiahnuť farby a tón z obrázka",
         "nav_feedback": "💬 Spätná väzba",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Pomoc",
         "fb_title": "💬 Spätná väzba a nahlásenie problému",
         "fb_desc": "Narazili ste na chybu alebo máte nápad? Pošlite nám správu priamo na tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Typ správy",
@@ -1193,6 +1194,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "offline_dismiss": "Pokračovať v čítaní",
     },
     "en": {
+        "x_chats": "Chats",
         "x_all": "Show all tools and templates",
         "x_settings": "⚙️ Settings",
         "x_more": "⋯ More",
@@ -1547,7 +1549,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Upload logo/sample to auto-extract colors (optional)",
         "brand_extract_btn": "🎨 Extract colors & tone from image",
         "nav_feedback": "💬 Feedback",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Feedback & Bug Report",
         "fb_desc": "Found an issue or have a great idea? Send us a message directly to tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Category",
@@ -2037,7 +2039,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Logo/ukázka pro vytažení barev (volitelné)",
         "brand_extract_btn": "🎨 Vytáhnout barvy a tón z obrázku",
         "nav_feedback": "💬 Zpětná vazba",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Nápověda",
         "fb_title": "💬 Zpětná vazba a hlášení chyb",
         "fb_desc": "Narazili jste na problém nebo máte nápad? Napište nám přímo na tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Typ zprávy",
@@ -2527,7 +2529,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Logo/Beispiel für Farbextraktion hochladen (optional)",
         "brand_extract_btn": "🎨 Farben & Ton aus Bild extrahieren",
         "nav_feedback": "💬 Feedback",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Hilfe",
         "fb_title": "💬 Feedback & Problem melden",
         "fb_desc": "Fehler gefunden oder Idee? Senden Sie uns eine Nachricht direkt an tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Kategorie",
@@ -3017,7 +3019,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Subir logo/muestra para extraer colores (opcional)",
         "brand_extract_btn": "🎨 Extraer colores y tono de imagen",
         "nav_feedback": "💬 Comentarios",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Comentarios y reporte de errores",
         "fb_desc": "¿Encontraste un problema o tienes una idea? Escríbenos a tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Categoría",
@@ -3507,7 +3509,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Logo/aperçu pour extraire les couleurs (optionnel)",
         "brand_extract_btn": "🎨 Extraire couleurs & ton de l'image",
         "nav_feedback": "💬 Retours",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Retours & Signalement",
         "fb_desc": "Un problème ou une idée ? Écrivez directement à tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Catégorie",
@@ -3997,7 +3999,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Logo/próbka do pobrania kolorów (opcjonalnie)",
         "brand_extract_btn": "🎨 Pobierz kolory i ton z obrazu",
         "nav_feedback": "💬 Opinia",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Opinia i zgłoszenie błędu",
         "fb_desc": "Znalazłeś problem lub masz pomysł? Napisz do nas na tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Kategoria",
@@ -4487,7 +4489,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Logó feltöltése színkinyeréshez (opcionális)",
         "brand_extract_btn": "🎨 Színek és stílus kinyerése képből",
         "nav_feedback": "💬 Visszajelzés",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Visszajelzés és hibajelentés",
         "fb_desc": "Hibát találtál vagy ötleted van? Írj közvetlenül ide: tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Kategória",
@@ -4977,7 +4979,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Carica logo/campione per estrarre colori (opzionale)",
         "brand_extract_btn": "🎨 Estrai colori e tono dall'immagine",
         "nav_feedback": "💬 Feedback",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Feedback e segnalazioni",
         "fb_desc": "Hai trovato un errore o hai un'idea? Scrivici a tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Categoria",
@@ -5467,7 +5469,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Логотип/зразок для витягування кольорів (необов'язково)",
         "brand_extract_btn": "🎨 Витягти кольори й тон із зображення",
         "nav_feedback": "💬 Зворотний зв'язок",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Зворотний зв'язок та помилки",
         "fb_desc": "Знайшли помилку чи маєте ідею? Напишіть на tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Категорія",
@@ -5957,7 +5959,7 @@ I18N: Dict[str, Dict[str, str]] = {
         "brand_logo_lbl": "Логотип/образец для извлечения цветов (необязательно)",
         "brand_extract_btn": "🎨 Извлечь цвета и тон из изображения",
         "nav_feedback": "💬 Обратная связь",
-        "nav_help": "❓ Get Help",
+        "nav_help": "❓ Help",
         "fb_title": "💬 Обратная связь и ошибки",
         "fb_desc": "Нашли ошибку или есть идея? Напишите прямо на tomasgrno1@outlook.com.",
         "fb_cat_lbl": "Категория",
@@ -8173,6 +8175,13 @@ radial-gradient(ellipse 55% 40% at 90% 10%,rgba(129,140,248,.18),transparent),ra
 .st-key-hero_send_btn button{background-image:linear-gradient(135deg,#2dd4bf,#818cf8)!important;border:0!important}
 [class*="st-key-pop_"] button{border-left:4px solid #2dd4bf!important}
 [class*="st-key-pop_"]:nth-of-type(even) button{border-left-color:#f472b6!important}
+[data-baseweb="input"],[data-baseweb="select"]>div,[data-baseweb="textarea"],[data-testid="stFileUploaderDropzone"]{
+background-color:rgba(100,116,139,.12)!important;border-radius:12px!important}
+[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within{box-shadow:0 0 0 2px #2dd4bf!important}
+[data-testid="stExpander"] details{border-radius:14px!important}
+[data-testid="stExpander"] summary:hover{color:#2dd4bf}
+button[data-baseweb="tab"]{border-radius:8px 8px 0 0;padding-left:12px;padding-right:12px}
+*{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.45) transparent}
 @keyframes vesper-shine{from{background-position:0% 50%}to{background-position:200% 50%}}
 .vesper-hero-title{background:linear-gradient(90deg,currentColor 0%,#2dd4bf 25%,#818cf8 50%,currentColor 75%);background-size:200% 100%;
 -webkit-background-clip:text;background-clip:text;color:#94a3b8;-webkit-text-fill-color:transparent;animation:vesper-shine 6s linear infinite}
@@ -14000,6 +14009,7 @@ def render_sidebar(locale: str) -> Optional[Any]:
                 st.session_state.vesper_active_thread = trash[1]
                 save_workspace_to_db()
                 st.rerun()
+        st.caption(ux("x_chats"))
         for item in filtered_threads[:18]:
             tid = item["id"]
             is_active = tid == active_id
