@@ -14153,11 +14153,23 @@ def render_sidebar(locale: str) -> Optional[Any]:
                     if len(threads) > 1:
                         del threads[tid]
                         if active_id == tid:
-                            non_inc = [k for k, v in threads.items() if not v.get("incognito")]
-                            next_tid = non_inc[0] if non_inc else next(iter(threads.keys()))
-                            st.session_state.vesper_active_thread = next_tid
-                            if not threads[next_tid].get("incognito"):
-                                _write_query_params(get_active_workspace_id(), next_tid)
+                            if is_incog:
+                                empty_home = next(
+                                    (k for k, v in threads.items() if not v.get("incognito") and not v.get("messages")),
+                                    None,
+                                )
+                                if empty_home:
+                                    st.session_state.vesper_active_thread = empty_home
+                                    st.session_state.vesper_active_view = "chat"
+                                    _write_query_params(get_active_workspace_id(), empty_home)
+                                else:
+                                    create_new_thread("general", locale=locale, incognito=False)
+                            else:
+                                non_inc = [k for k, v in threads.items() if not v.get("incognito")]
+                                next_tid = non_inc[0] if non_inc else next(iter(threads.keys()))
+                                st.session_state.vesper_active_thread = next_tid
+                                if not threads[next_tid].get("incognito"):
+                                    _write_query_params(get_active_workspace_id(), next_tid)
                         if not is_incog:
                             save_workspace_to_db()
                         st.rerun()
@@ -22314,12 +22326,14 @@ def main() -> None:
             with inc_c2:
                 if st.button(t["incognito_exit"], use_container_width=True, key=f"btn_exit_incog_{active_id}"):
                     threads.pop(active_id, None)
-                    non_incog = [k for k, v in threads.items() if not v.get("incognito")]
-                    if non_incog:
-                        next_tid = non_incog[0]
-                        st.session_state.vesper_active_thread = next_tid
-                        _write_query_params(get_active_workspace_id(), next_tid)
-                        save_workspace_to_db()
+                    empty_home = next(
+                        (k for k, v in threads.items() if not v.get("incognito") and not v.get("messages")),
+                        None,
+                    )
+                    if empty_home:
+                        st.session_state.vesper_active_thread = empty_home
+                        st.session_state.vesper_active_view = "chat"
+                        _write_query_params(get_active_workspace_id(), empty_home)
                     else:
                         create_new_thread("general", locale=locale, incognito=False)
                     st.rerun()
