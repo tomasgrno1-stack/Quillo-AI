@@ -8170,20 +8170,63 @@ st.markdown(
 [data-testid="stMain"]{background-image:radial-gradient(ellipse 60% 45% at 15% 0%,rgba(45,212,191,.16),transparent),
 radial-gradient(ellipse 55% 40% at 90% 10%,rgba(129,140,248,.18),transparent),radial-gradient(ellipse 60% 35% at 50% 100%,rgba(244,114,182,.10),transparent)}
 [data-testid="stSidebar"]{background-image:linear-gradient(180deg,rgba(45,212,191,.12),rgba(129,140,248,.06) 45%,transparent)}
-[data-testid="stButton"] button:hover{border-color:#818cf8!important}
-[data-testid="stBaseButton-primary"]{background-image:linear-gradient(100deg,#0f766e,#4f46e5)!important;border:0!important;color:#fff!important}
-.st-key-hero_send_btn button{background-image:linear-gradient(135deg,#2dd4bf,#818cf8)!important;border:0!important}
+[data-testid="stBaseButton-primary"],.stButton>button[kind="primary"]{background-image:linear-gradient(100deg,#0f766e,#4f46e5)!important;border:0!important;color:#fff!important}
+.st-key-hero_send_btn button{background-image:linear-gradient(100deg,#0f766e,#4f46e5)!important;border:0!important;color:#fff!important}
 [class*="st-key-pop_"] button{border-left:4px solid #2dd4bf!important}
 [class*="st-key-pop_"]:nth-of-type(even) button{border-left-color:#f472b6!important}
-[data-baseweb="input"],[data-baseweb="select"]>div,[data-baseweb="textarea"],[data-testid="stFileUploaderDropzone"]{
-background-color:rgba(100,116,139,.12)!important;border-radius:12px!important}
-[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within{box-shadow:0 0 0 2px #2dd4bf!important}
-[data-testid="stExpander"] details{border-radius:14px!important}
-[data-testid="stExpander"] summary:hover{color:#2dd4bf}
+div[data-testid="stVerticalBlockBorderWrapper"],
+div[data-testid="stForm"],
+div[data-testid="stExpander"],
+div[data-testid="stChatInput"],
+[data-testid="stFileUploaderDropzone"],
+.vesper-card,
+.vesper-metric-box,
+.vesper-user-card{
+background:linear-gradient(var(--v-surface,#12161e),var(--v-surface,#12161e)) padding-box,
+linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
+border:1.5px solid transparent!important;
+border-radius:14px!important}
+[data-baseweb="input"],
+[data-baseweb="select"]>div,
+[data-baseweb="textarea"],
+[data-testid="stTextInputRootElement"]{
+background:linear-gradient(#12161e,#12161e) padding-box,
+linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
+background-color:transparent!important;
+border:1.5px solid transparent!important;
+border-radius:12px!important;
+box-shadow:none!important}
+[data-baseweb="base-input"],
+.stTextInput input,
+.stTextArea textarea,
+div[data-testid="stChatInput"] [data-baseweb="textarea"],
+div[data-testid="stChatInput"] [data-baseweb="base-input"],
+div[data-testid="stChatInput"]>div,
+div[data-testid="stChatInput"] textarea{
+background:transparent!important;
+background-color:transparent!important;
+border:none!important;
+box-shadow:none!important}
+div[data-testid="stExpander"] details{border:none!important;background:transparent!important;border-radius:14px!important}
+div[data-testid="stExpander"] summary:hover{color:#2dd4bf}
+[data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within,div[data-testid="stChatInput"]:focus-within{box-shadow:0 0 0 2px rgba(45,212,191,.35)!important}
+.stButton>button:not([kind="primary"]):not([data-testid="stBaseButton-primary"]),
+button[data-testid="stPopoverButton"]{
+background:linear-gradient(var(--v-surface,#12161e),var(--v-surface,#12161e)) padding-box,
+linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
+border:1.5px solid transparent!important}
 button[data-baseweb="tab"]{border-radius:8px 8px 0 0;padding-left:12px;padding-right:12px}
 *{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.45) transparent}
-[data-testid="stChatMessage"]{border-radius:18px;padding:14px 16px;border:1px solid rgba(100,116,139,.18)}
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){background:linear-gradient(120deg,rgba(45,212,191,.12),rgba(129,140,248,.12))}
+[data-testid="stChatMessage"]{
+border-radius:18px;padding:14px 16px;
+background:linear-gradient(var(--v-surface,#12161e),var(--v-surface,#12161e)) padding-box,
+linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
+border:1.5px solid transparent!important}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){
+background:linear-gradient(120deg,rgba(15,118,110,.16),rgba(79,70,229,.18)) padding-box,
+linear-gradient(#12161e,#12161e) padding-box,
+linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
+border:1.5px solid transparent!important}
 @keyframes vesper-shine{from{background-position:0% 50%}to{background-position:200% 50%}}
 .vesper-hero-title{background:linear-gradient(90deg,currentColor 0%,#2dd4bf 25%,#818cf8 50%,currentColor 75%);background-size:200% 100%;
 -webkit-background-clip:text;background-clip:text;color:#94a3b8;-webkit-text-fill-color:transparent;animation:vesper-shine 6s linear infinite}
