@@ -694,9 +694,6 @@ SPEECH_LANG_TAGS: Dict[str, str] = {
 
 I18N: Dict[str, Dict[str, str]] = {
     "sk": {
-        "x_morning": "🌅 Dobré ráno",
-        "x_day": "☀️ Dobrý deň",
-        "x_evening": "🌙 Dobrý večer",
         "x_chats": "Rozhovory",
         "x_all": "Zobraziť všetky nástroje a šablóny",
         "x_settings": "⚙️ Nastavenia",
@@ -1197,9 +1194,6 @@ I18N: Dict[str, Dict[str, str]] = {
         "offline_dismiss": "Pokračovať v čítaní",
     },
     "en": {
-        "x_morning": "🌅 Good morning",
-        "x_day": "☀️ Good afternoon",
-        "x_evening": "🌙 Good evening",
         "x_chats": "Chats",
         "x_all": "Show all tools and templates",
         "x_settings": "⚙️ Settings",
@@ -6126,19 +6120,6 @@ def get_i18n(locale: str) -> Dict[str, str]:
 def ux(key: str) -> str:
     """Text doplnenych tlacidiel v aktualnom jazyku rozhrania."""
     return get_i18n(st.session_state.get("vesper_prefs", {}).get("locale", "sk")).get(key, key)
-
-
-def greeting_text() -> str:
-    """Pozdrav podla casu na Slovensku."""
-    from datetime import datetime
-    try:
-        from zoneinfo import ZoneInfo
-
-        hour = datetime.now(ZoneInfo("Europe/Bratislava")).hour
-    except Exception:
-        hour = datetime.now().hour
-    key = "x_morning" if 4 <= hour < 10 else "x_day" if 10 <= hour < 18 else "x_evening"
-    return ux(key)
 
 
 def get_all_persona_keys() -> List[str]:
@@ -22378,7 +22359,6 @@ def main() -> None:
         if not messages and not has_pending_turn:
             st.markdown("<div style='height: 18vh;'></div>", unsafe_allow_html=True)
             st.markdown(
-                f"<div style='text-align:center;opacity:.75;font-size:1.05rem'>{greeting_text()}</div>"
                 f"<h1 class='vesper-hero-title'>{t['welcome_title']}</h1>",
                 unsafe_allow_html=True,
             )
