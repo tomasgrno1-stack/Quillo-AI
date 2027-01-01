@@ -8185,7 +8185,7 @@ div[data-testid="stChatInput"],
 background:linear-gradient(var(--v-surface,#12161e),var(--v-surface,#12161e)) padding-box,
 linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
 border:1.5px solid transparent!important;
-border-radius:14px!important}
+border-radius:16px!important}
 [data-baseweb="input"],
 [data-baseweb="select"]>div,
 [data-baseweb="textarea"],
@@ -8194,7 +8194,7 @@ background:linear-gradient(#12161e,#12161e) padding-box,
 linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
 background-color:transparent!important;
 border:1.5px solid transparent!important;
-border-radius:12px!important;
+border-radius:10px!important;
 box-shadow:none!important}
 [data-baseweb="base-input"],
 .stTextInput input,
@@ -8207,22 +8207,31 @@ background:transparent!important;
 background-color:transparent!important;
 border:none!important;
 box-shadow:none!important}
-div[data-testid="stExpander"] details{border:none!important;background:transparent!important;border-radius:14px!important}
+div[data-testid="stExpander"] details{border:none!important;background:transparent!important;border-radius:16px!important}
 div[data-testid="stExpander"] summary:hover{color:#2dd4bf}
 [data-baseweb="input"]:focus-within,[data-baseweb="textarea"]:focus-within,div[data-testid="stChatInput"]:focus-within{box-shadow:0 0 0 2px rgba(45,212,191,.35)!important}
 .stButton>button:not([kind="primary"]):not([data-testid="stBaseButton-primary"]),
 button[data-testid="stPopoverButton"]{
 background:linear-gradient(var(--v-surface,#12161e),var(--v-surface,#12161e)) padding-box,
 linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
-border:1.5px solid transparent!important}
-button[data-baseweb="tab"]{border-radius:8px 8px 0 0;padding-left:12px;padding-right:12px}
+border:1.5px solid transparent!important;
+border-radius:10px!important}
+.stButton>button[kind="primary"],[data-testid="stBaseButton-primary"],.st-key-hero_send_btn button{border-radius:10px!important}
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has(> div:nth-child(3)) > div:nth-child(2) .stButton > button,
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has(> div:nth-child(3)) > div:nth-child(3) .stButton > button{
+opacity:0.42;transition:opacity .15s ease,transform .18s ease}
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has(> div:nth-child(3)):hover > div:nth-child(2) .stButton > button,
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has(> div:nth-child(3)):hover > div:nth-child(3) .stButton > button,
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has(> div:nth-child(3)) > div:nth-child(2) .stButton > button:focus,
+section[data-testid="stSidebar"] div[data-testid="stHorizontalBlock"]:has(> div:nth-child(3)) > div:nth-child(3) .stButton > button:focus{
+opacity:1}
+button[data-baseweb="tab"]{border-radius:10px 10px 0 0;padding-left:12px;padding-right:12px}
 *{scrollbar-width:thin;scrollbar-color:rgba(45,212,191,.45) transparent}
 [data-testid="stChatMessage"]{
-border-radius:18px;padding:14px 16px;
-background:linear-gradient(var(--v-surface,#12161e),var(--v-surface,#12161e)) padding-box,
-linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
-border:1.5px solid transparent!important}
+border-radius:16px!important;padding:10px 4px!important;
+background:transparent!important;border:none!important}
 [data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){
+max-width:82%;margin-left:auto!important;padding:12px 16px!important;
 background:linear-gradient(120deg,rgba(15,118,110,.16),rgba(79,70,229,.18)) padding-box,
 linear-gradient(#12161e,#12161e) padding-box,
 linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;
@@ -8231,12 +8240,24 @@ border:1.5px solid transparent!important}
 .vesper-hero-title{background:linear-gradient(90deg,currentColor 0%,#2dd4bf 25%,#818cf8 50%,currentColor 75%);background-size:200% 100%;
 -webkit-background-clip:text;background-clip:text;color:#94a3b8;-webkit-text-fill-color:transparent;animation:vesper-shine 6s linear infinite}
 [data-testid="stButton"] button{transition:transform .18s ease,box-shadow .18s ease}
-[data-testid="stButton"] button:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(45,212,191,.22)}
+[data-testid="stButton"] button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(45,212,191,.22)}
 [data-testid="stButton"] button:active{transform:scale(.96)}
 @keyframes vesper-msg{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
 [data-testid="stChatMessage"]{animation:vesper-msg .35s ease-out}
 @keyframes vesper-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 [data-testid="stSidebar"] svg[viewBox="0 0 24 24"][width="26"]{animation:vesper-float 3s ease-in-out infinite}
+@media (max-width:640px){
+[data-testid="stMain"] .block-container{padding-left:0.65rem!important;padding-right:0.65rem!important}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]){max-width:94%!important}
+[data-testid="stMain"] div[data-testid="stHorizontalBlock"]:has(.stButton):not(:has(.vesper-pill-hook)){
+flex-wrap:wrap!important;gap:0.35rem!important}
+[data-testid="stMain"] div[data-testid="stHorizontalBlock"]:has([class*="st-key-hero_chip_"]) > div{
+flex:1 1 46%!important;min-width:44%!important}
+[data-testid="stMain"] div[data-testid="stHorizontalBlock"] .stButton > button{
+font-size:0.80rem!important;padding:0.32rem 0.5rem!important;min-height:2.1rem!important;white-space:nowrap!important}
+[data-testid="stMain"] div[data-testid="stHorizontalBlock"] .stButton > button p{
+overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+}
 @media (prefers-reduced-motion:reduce){.vesper-hero-title,[data-testid="stChatMessage"],[data-testid="stSidebar"] svg{animation:none!important}
 [data-testid="stButton"] button{transition:none}[data-testid="stButton"] button:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){[data-testid="stMain"] [data-testid="stElementContainer"]{animation:none}}
@@ -14061,8 +14082,28 @@ def render_sidebar(locale: str) -> Optional[Any]:
                 st.session_state.vesper_active_thread = trash[1]
                 save_workspace_to_db()
                 st.rerun()
-        st.caption(ux("x_chats"))
+        grp_labels = (
+            {"pinned": "Pinned", "today": "Today", "yesterday": "Yesterday", "older": "Older"}
+            if locale == "en"
+            else {"pinned": "Připnuté", "today": "Dnes", "yesterday": "Včera", "older": "Starší"}
+            if locale == "cs"
+            else {"pinned": "Pripnuté", "today": "Dnes", "yesterday": "Včera", "older": "Staršie"}
+        )
+        today_d = date.today()
+        yesterday_d = today_d - timedelta(days=1)
+        last_group: Optional[str] = None
         for item in filtered_threads[:18]:
+            if item.get("pinned"):
+                cur_group = "pinned"
+            else:
+                try:
+                    u_date = date.fromtimestamp(float(item.get("updated_at") or 0))
+                except Exception:
+                    u_date = today_d
+                cur_group = "today" if u_date >= today_d else ("yesterday" if u_date == yesterday_d else "older")
+            if cur_group != last_group:
+                st.caption(grp_labels[cur_group])
+                last_group = cur_group
             tid = item["id"]
             is_active = tid == active_id
             is_incog = bool(item.get("incognito", False))
@@ -22434,7 +22475,7 @@ def main() -> None:
                         "linear-gradient(100deg,#0f766e,#4f46e5) border-box!important;"
                         "background-color:transparent!important;"
                         "border:1.5px solid transparent!important;"
-                        "border-radius:12px!important;"
+                        "border-radius:10px!important;"
                         "box-shadow:none!important;"
                         "}"
                         "div[data-testid='stVerticalBlock']:has(> [data-testid='stElementContainer'] .vesper-pill-hook) [data-baseweb='base-input'],"
